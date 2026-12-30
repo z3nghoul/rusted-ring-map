@@ -1,29 +1,25 @@
 name: Release
 
 # A pushed tag such as v0.1.0 builds and publishes the release.
-# A manual run only builds the zip, to try the workflow out.
+# A manual run only builds the zips, to try the workflow out.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
-  release:
-    runs-on: windows-latest
-    timeout-minutes: 60
-    env:
-      CARGO_PROFILE_DEV_DEBUG: 0
+  version:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: The tag matches the version
         if: github.ref_type == 'tag'
-        shell: bash
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
@@ -31,40 +27,65 @@ jobs:
             exit 1
           fi
 
+  windows:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
       - run: rustup update stable --no-self-update
       - run: cargo test --locked --workspace
-
-      - name: Build the zip
-        shell: powershell
+      - shell: powershell
         run: ./portable/pack.ps1
-
-      - name: Checksums
-        id: sums
-        shell: bash
-        run: |
-          cd dist
-          zip=$(ls rusted-ring-map-*.zip)
-          python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract('rusted-ring-map.exe')" "$zip"
-          sha256sum "$zip" rusted-ring-map.exe | sed 's/ \*/  /' > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          echo "zip=$zip" >> "$GITHUB_OUTPUT"
-
-      # GitHub signs builds of public repositories only.
-      - name: Sign the build
-        if: github.ref_type == 'tag' && !github.event.repository.private
-        uses: actions/attest-build-provenance@v2
+      - uses: actions/upload-artifact@v4
         with:
-          subject-checksums: dist/SHA256SUMS.txt
+          name: windows
+          path: dist/*.zip
+          retention-days: 3
 
-      - name: Publish
-        if: github.ref_type == 'tag'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ZIP: ${{ steps.sums.outputs.zip }}
+  mac:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      - run: cargo test --locked --workspace
+      - run: ./portable/pack-mac.sh
+      - name: It starts
         run: |
+          RUSTED_RING_MAP_DATA="$RUNNER_TEMP/data" "dist/Rusted Ring Map.app/Contents/MacOS/rusted-ring-map" &
+          app=$!
+          sleep 10
+          kill $app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: dist/*.zip
+          retention-days: 3
+
+  publish:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums and notes
+        run: |
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          readme="https://github.com/$GITHUB_REPOSITORY"
           {
-            echo "Unpack the zip and run \`rusted-ring-map.exe\`. You need 64-bit Windows 10 or 11 and your own copy of Elden Ring on the same PC."
+            echo "**Windows 10 or 11:** take \`$(cd dist && ls *-windows.zip)\`, unpack it and run \`rusted-ring-map.exe\`. Elden Ring has to be on the same PC, or see [console players]($readme#-console-players)."
+            echo
+            echo "**Mac with an Apple processor:** take \`$(cd dist && ls *-mac.zip)\` and see [mac players]($readme#-mac-players): you need the map data, and macOS has to be told to open the app."
             echo
             echo "SHA-256:"
             echo
@@ -72,19 +93,23 @@ jobs:
             cat dist/SHA256SUMS.txt
             echo '```'
             echo
-            echo "GitHub Actions built this zip from the tagged commit. Check it with:"
+            echo "GitHub Actions built both zips from the tagged commit. Check one with:"
             echo
             echo '```sh'
-            echo "gh attestation verify $ZIP --repo $GITHUB_REPOSITORY"
+            echo "gh attestation verify $(cd dist && ls *-windows.zip) --repo $GITHUB_REPOSITORY"
             echo '```'
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" "dist/$ZIP" dist/SHA256SUMS.txt --title "Rusted Ring Map $GITHUB_REF_NAME" --notes-file notes.md --generate-notes --verify-tag
+          cat notes.md
 
-      - uses: actions/upload-artifact@v4
-        if: github.ref_type != 'tag'
+      # GitHub signs builds of public repositories only.
+      - name: Sign the build
+        if: github.ref_type == 'tag' && !github.event.repository.private
+        uses: actions/attest-build-provenance@v2
         with:
-          name: trial-build
-          path: |
-            dist/*.zip
-            dist/SHA256SUMS.txt
-          retention-days: 3
+          subject-path: dist/*.zip
+
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt --title "Rusted Ring Map $GITHUB_REF_NAME" --notes-file notes.md --generate-notes --verify-tag

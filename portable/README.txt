@@ -37,4 +37,4 @@ The map, your marks, profiles and settings are in %LOCALAPPDATA%\rusted-ring-map
 To remove everything, close the program and delete that folder and the unpacked one.
 
 This is a fan project. It is not affiliated with FromSoftware, Bandai Namco or the Rust Foundation.
-Terms: LICENSE.txt. Packages used: THIRD-PARTY-LICENSES.txt.
+Terms and the packages used: the licenses folder.
