@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://github.com/z3nghoul/rusted-ring-map/releases"><img alt="release" src="https://img.shields.io/github/v/release/z3nghoul/rusted-ring-map?style=for-the-badge&labelColor=1e1e2e&color=cba6f7&label=release"></a>
   <img alt="windows 10 and 11" src="https://img.shields.io/badge/windows-10_·_11-89b4fa?style=for-the-badge&labelColor=1e1e2e">
+  <img alt="macOS on Apple silicon" src="https://img.shields.io/badge/macos-apple_silicon-f5c2e7?style=for-the-badge&labelColor=1e1e2e">
   <img alt="works offline" src="https://img.shields.io/badge/network-never-a6e3a1?style=for-the-badge&labelColor=1e1e2e">
   <a href="LICENSE"><img alt="PolyForm Noncommercial" src="https://img.shields.io/badge/license-noncommercial-fab387?style=for-the-badge&labelColor=1e1e2e"></a>
 </p>
@@ -46,7 +47,16 @@ quest steps you are done with. the map is built on your pc from your own copy of
 ## ✦ console players
 
 download the map data from [here](https://github.com/z3nghoul/rusted-ring-map-data) and import it on the first launch. you
-still need a windows pc for the app, and you tick things off by hand.
+still need a windows pc or a mac for the app, and you tick things off by hand.
+
+## ✦ mac players
+
+download the map data from [here](https://github.com/z3nghoul/rusted-ring-map-data) and import it on the first launch. you
+need a mac with an apple processor (m1 or newer) and macos 12 or newer. tick things off by hand, or press **Choose a
+character** and pick a copy of your pc save.
+
+the app has no paid apple signature, so the first time macos will refuse to open it. press **Done**, open **System Settings**,
+**Privacy & Security**, scroll down and press **Open Anyway**.
 
 ## ✦ features
 
@@ -64,9 +74,10 @@ still need a windows pc for the app, and you tick things off by hand.
 
 ## ✦ quick start
 
-you need 64-bit windows 10 or 11, elden ring on the same pc (or the map data for console players) and about 1 gb of free space.
+you need 64-bit windows 10 or 11, elden ring on the same pc and about 1 gb of free space. no game on it, or a mac? see
+[console players](#-console-players) and [mac players](#-mac-players).
 
-1. grab the zip from [releases](https://github.com/z3nghoul/rusted-ring-map/releases) and unpack it
+1. grab the windows zip from [releases](https://github.com/z3nghoul/rusted-ring-map/releases) and unpack it
 2. run `rusted-ring-map.exe`. it finds the game through steam and prepares the map, usually in under a minute. if it can't find the game, show it `eldenring.exe`
 3. press **Choose a character** at the top
 
@@ -75,7 +86,7 @@ the build is not signed, so windows may say it protected your pc. press **More i
 every release has its sha-256 next to the zip. to check that github built it from this code:
 
 ```sh
-gh attestation verify rusted-ring-map-0.1.1.zip --repo z3nghoul/rusted-ring-map
+gh attestation verify rusted-ring-map-0.2.0-windows.zip --repo z3nghoul/rusted-ring-map
 ```
 
 <details>
@@ -85,7 +96,7 @@ gh attestation verify rusted-ring-map-0.1.1.zip --repo z3nghoul/rusted-ring-map
 
 **Why is the map empty at first?** everything counts as a spoiler until you link a character. **Show everything without a save** opens it all.
 
-**Where are my files?** in `%LOCALAPPDATA%\rusted-ring-map`: marks, settings, backups and the prepared map (about 350 mb). to uninstall, delete that folder and the program.
+**Where are my files?** in `%LOCALAPPDATA%\rusted-ring-map`, on a mac in `~/Library/Application Support/rusted-ring-map`: marks, settings, backups and the prepared map (about 350 mb). to uninstall, delete that folder and the program.
 
 **Something is marked wrong.** [open an issue](https://github.com/z3nghoul/rusted-ring-map/issues) with the item and the region. don't attach your save, it has your steam id in it.
 
@@ -139,7 +150,7 @@ English · Русский · Deutsch · Español (España) · Español (LatAm) �
 ├── locales/                 # one file per language
 ├── reference/               # quests, puzzles, categories
 ├── assets/                  # the icon and screenshots
-└── portable/                # builds the release zip
+└── portable/                # builds the release zips
 ```
 
 ## ✦ build
@@ -154,7 +165,9 @@ cd rusted-ring-map
 cargo run --release -p rusted-ring-map
 ```
 
-`portable/pack.ps1` makes the zip, it also needs python 3. releases are built by github from the tagged commit.
+on a mac you need rust and the xcode command line tools. there the app only imports a ready map, it can't build one.
+
+`portable/pack.ps1` makes the windows zip and `portable/pack-mac.sh` the mac one, they also need python 3. releases are built by github from the tagged commit.
 
 ## ✦ ai disclosure
 
