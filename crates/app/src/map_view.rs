@@ -1884,7 +1884,12 @@ mod tests {
     }
 
     fn shift_to_end(view: &Entity<MapView>, cx: &mut VisualTestContext) {
-        view.update(cx, |_, cx| cx.notify());
+        view.update(cx, |map, cx| {
+            if let Some(shift) = &mut map.shift {
+                shift.start -= 2 * super::LAYER_TIME;
+            }
+            cx.notify();
+        });
         cx.run_until_parked();
         assert!(view.update(cx, |map, _| map.shift.is_none()));
     }

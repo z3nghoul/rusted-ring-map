@@ -52,6 +52,10 @@ pub fn translation_notice(cx: &App) -> Option<Div> {
 }
 
 fn font_family() -> &'static str {
+    if cfg!(target_os = "macos") {
+        // The system font finds the letters of every language by itself.
+        return ".SystemUIFont";
+    }
     match i18n::current().as_str() {
         "zh-CN" => "Microsoft YaHei UI",
         "zh-TW" => "Microsoft JhengHei UI",

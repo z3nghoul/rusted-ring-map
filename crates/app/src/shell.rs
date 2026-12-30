@@ -13,7 +13,7 @@ use crate::{
     steam,
     tracker::Tracker,
     ui,
-    workspace::{PrepareMap, Workspace},
+    workspace::{PrepareMap, Quit, Workspace},
 };
 
 /// Game folder the map was prepared from last time.
@@ -321,6 +321,10 @@ impl Shell {
                 .child(t!("setup.title")),
         );
         let screen = match setup {
+            // There is no Elden Ring for the Mac: nothing to look for.
+            Setup::NoGame(_) if cfg!(target_os = "macos") => screen
+                .child(text(t!("setup.import_hint")))
+                .child(buttons.child(import.primary()).children(back)),
             Setup::NoGame(why) => screen
                 .child(text(why.clone()))
                 .child(ui::small(t!("setup.import_hint"), cx).mt(px(10.)))
@@ -367,7 +371,7 @@ impl Shell {
                     .child(
                         buttons
                             .children(retry)
-                            .child(choose)
+                            .when(cfg!(windows), |buttons| buttons.child(choose))
                             .child(import)
                             .children(back),
                     )
@@ -473,6 +477,12 @@ impl Render for Shell {
         let theme = cx.theme();
         div()
             .on_action(cx.listener(|this, _: &PrepareMap, window, cx| this.prepare(window, cx)))
+            .on_action(cx.listener(|this, _: &Quit, window, cx| {
+                if let Content::Map(map) = &this.content {
+                    map.update(cx, |map, cx| map.close(window, cx));
+                }
+                cx.quit();
+            }))
             .flex()
             .flex_col()
             .size_full()
@@ -488,7 +498,11 @@ impl Render for Shell {
                         .items_center()
                         .justify_center()
                         .gap(px(6.))
-                        .pl(px(BUTTONS - 12.))
+                        // On a Mac they are on the left, and the bar leaves room for them.
+                        .map(|name| match cfg!(target_os = "macos") {
+                            true => name.pr(px(80.)),
+                            false => name.pl(px(BUTTONS - 12.)),
+                        })
                         .text_size(px(12.))
                         .child(img(ui::APP_ICON).size(px(16.)))
                         .child(crate::APP_NAME),

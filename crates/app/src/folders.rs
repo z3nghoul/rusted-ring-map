@@ -1,4 +1,5 @@
-//! Where the program keeps its files: all in `%LOCALAPPDATA%\rusted-ring-map`.
+//! Where the program keeps its files: all in `%LOCALAPPDATA%\rusted-ring-map`,
+//! on a Mac in `~/Library/Application Support/rusted-ring-map`.
 
 use std::{
     fs,
@@ -13,8 +14,12 @@ pub fn own() -> PathBuf {
     match std::env::var_os("RUSTED_RING_MAP_DATA") {
         Some(folder) => folder.into(),
         None => {
-            let place = std::env::var_os("LOCALAPPDATA").unwrap_or_default();
-            PathBuf::from(place).join("rusted-ring-map")
+            let (place, inside) = if cfg!(target_os = "macos") {
+                ("HOME", "Library/Application Support/rusted-ring-map")
+            } else {
+                ("LOCALAPPDATA", "rusted-ring-map")
+            };
+            PathBuf::from(std::env::var_os(place).unwrap_or_default()).join(inside)
         }
     }
 }

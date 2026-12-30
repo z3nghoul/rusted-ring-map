@@ -1,10 +1,10 @@
-"""Writes the license texts of every crate linked into the program: python licenses.py <output file>"""
+"""Writes the license texts of every crate linked into the program: python licenses.py <output file> [target]"""
 import json
 import pathlib
 import subprocess
 import sys
 
-TARGET = "x86_64-pc-windows-msvc"
+TARGET = sys.argv[2] if len(sys.argv) > 2 else "x86_64-pc-windows-msvc"
 FILES = ("license", "licence", "copying", "notice", "unlicense")
 MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 

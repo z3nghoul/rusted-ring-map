@@ -227,7 +227,13 @@ mod tests {
         // A folder instead of a file: the error has both a cause and a place.
         let place = Path::new(env!("CARGO_MANIFEST_DIR"));
         let failure = Failure::from(crate::files::write(place, "").unwrap_err());
-        assert_eq!(failure.reason, Reason::NoAccess);
+        // Windows calls this a denied access, other systems say it's a folder.
+        let expected = if cfg!(windows) {
+            Reason::NoAccess
+        } else {
+            Reason::Game
+        };
+        assert_eq!(failure.reason, expected);
         assert!(failure.detail.contains(&place.display().to_string()));
     }
 

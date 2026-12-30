@@ -115,7 +115,7 @@ impl LeftPanel {
         ui::apply_language(code, cx);
         self.change(cx, |tracker| tracker.change_language(code));
         self.search.update(cx, |input, cx| {
-            input.set_placeholder(t!("search.placeholder"), window, cx);
+            input.set_placeholder(super::search_hint(), window, cx);
         });
         cx.refresh_windows();
     }

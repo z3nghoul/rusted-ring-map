@@ -2,7 +2,6 @@
 
 use std::{
     fs,
-    os::windows::process::CommandExt as _,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -13,9 +12,6 @@ use crate::{
     Failure, Reason, Result, bail, files,
     prepare::{build, is_outdated},
 };
-
-/// Don't flash a console window.
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Puts the map from the archive in place of `data`, which is untouched until the very end.
 pub fn import(archive: &Path, data: &Path) -> std::result::Result<(), Failure> {
@@ -43,15 +39,30 @@ pub fn import(archive: &Path, data: &Path) -> std::result::Result<(), Failure> {
     })
 }
 
-/// Windows has its own unpacker. It refuses `..` and absolute paths; reading from stdin and
+/// The unpacker that comes with the system: Windows and macOS have the same one.
+fn tar() -> Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+
+        /// Don't flash a console window.
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+        let mut tar = Command::new(PathBuf::from(windows).join(r"System32\tar.exe"));
+        tar.creation_flags(CREATE_NO_WINDOW);
+        tar
+    }
+    #[cfg(not(windows))]
+    Command::new(PathBuf::from("/usr/bin/tar"))
+}
+
+/// The unpacker refuses `..` and absolute paths; reading from stdin and
 /// working inside the folder keep non-Latin paths off its command line.
 fn unpack(archive: &Path, folder: &Path) -> Result<()> {
-    let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
-    let output = Command::new(PathBuf::from(windows).join(r"System32\tar.exe"))
+    let output = tar()
         .args(["-x", "-f", "-"])
         .current_dir(folder)
         .stdin(files::open(archive)?)
-        .creation_flags(CREATE_NO_WINDOW)
         .output()?;
     if !output.status.success() {
         let error = String::from_utf8_lossy(&output.stderr);
@@ -117,7 +128,9 @@ mod tests {
             fs::write(path, text).unwrap();
         }
         let archive = home.join("карта.zip");
-        let packed = Command::new(r"C:\Windows\System32\tar.exe")
+        let packed = tar()
+            // Otherwise macOS adds its own service files.
+            .env("COPYFILE_DISABLE", "1")
             .args(["-a", "-c", "-f", "../map.zip", "."])
             .current_dir(&source)
             .status()

@@ -43,6 +43,16 @@ pub struct LeftPanel {
     _subscriptions: [Subscription; 3],
 }
 
+/// The texts name the Windows key.
+fn search_hint() -> SharedString {
+    let hint = t!("search.placeholder");
+    if cfg!(target_os = "macos") {
+        hint.replace("Ctrl", "Cmd").into()
+    } else {
+        hint
+    }
+}
+
 impl LeftPanel {
     pub fn new(
         tracker: Entity<Tracker>,
@@ -50,7 +60,7 @@ impl LeftPanel {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("search.placeholder")));
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder(search_hint()));
         let (language, follow_language) = ui::language_list(Self::set_language, window, cx);
         let scroll = ScrollHandle::new();
         Self {

@@ -69,9 +69,15 @@ fn main() {
 
     gpui_kit::application()
         .with_assets(ui::AppAssets)
+        // On a Mac programs outlive their window, but this one has nothing to do without it.
+        .with_quit_mode(QuitMode::LastWindowClosed)
         .run(move |cx| {
             gpui_kit::init(cx);
             workspace::bind_keys(cx);
+            if cfg!(target_os = "macos") {
+                let quit = MenuItem::action(format!("Quit {APP_NAME}"), workspace::Quit);
+                cx.set_menus([Menu::new(APP_NAME).items([quit])]);
+            }
             let theme = tracker.as_ref().ok().and_then(|t| t.setting("theme"));
             match theme.as_deref() {
                 Some("light") => ui::set_theme(ThemeMode::Light, cx),

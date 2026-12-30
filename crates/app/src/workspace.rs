@@ -28,20 +28,34 @@ use crate::{
     window_place,
 };
 
-actions!(workspace, [Search, Undo, Redo, Escape, PrepareMap]);
+actions!(workspace, [Search, Undo, Redo, Escape, PrepareMap, Quit]);
 
 /// How long a toast stays.
 const TOAST_TIME: Duration = Duration::from_secs(5);
 
+/// The usual key for commands: Cmd on a Mac, Ctrl elsewhere.
+macro_rules! keys {
+    ($key:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!["cmd-", $key]
+        } else {
+            concat!["ctrl-", $key]
+        }
+    };
+}
+
 pub fn bind_keys(cx: &mut App) {
+    if cfg!(target_os = "macos") {
+        cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
+    }
     let all = Some("Workspace");
     // Space and digits only on the map: in input fields they're ordinary text.
     let map = Some("Map");
     cx.bind_keys([
-        KeyBinding::new("ctrl-f", Search, all),
-        KeyBinding::new("ctrl-z", Undo, all),
-        KeyBinding::new("ctrl-y", Redo, all),
-        KeyBinding::new("ctrl-shift-z", Redo, all),
+        KeyBinding::new(keys!("f"), Search, all),
+        KeyBinding::new(keys!("z"), Undo, all),
+        KeyBinding::new(keys!("y"), Redo, all),
+        KeyBinding::new(keys!("shift-z"), Redo, all),
         KeyBinding::new("escape", Escape, all),
         KeyBinding::new("space", ToggleFound, map),
         KeyBinding::new("1", ShowSurface, map),
@@ -86,12 +100,7 @@ impl Workspace {
         // Weak reference: the window outlives the map, which is closed during preparation.
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
-            this.update(cx, |this, cx| {
-                this.save(cx);
-                this.tracker
-                    .update(cx, |tracker, cx| window_place::save(tracker, window, cx));
-            })
-            .ok();
+            this.update(cx, |this, cx| this.close(window, cx)).ok();
             true
         });
         let side = cx.focus_handle();
@@ -115,6 +124,13 @@ impl Workspace {
             toast_since: None,
             toast_timer: Task::ready(()),
         }
+    }
+
+    /// The window is about to go: save what is still unsaved and where it stood.
+    pub fn close(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.save(cx);
+        self.tracker
+            .update(cx, |tracker, cx| window_place::save(tracker, window, cx));
     }
 
     pub fn save(&mut self, cx: &mut Context<Self>) {
@@ -513,9 +529,9 @@ mod tests {
         };
         cx.simulate_keystrokes("space");
         assert!(found(cx));
-        cx.simulate_keystrokes("ctrl-z");
+        cx.simulate_keystrokes(keys!("z"));
         assert!(!found(cx));
-        cx.simulate_keystrokes("ctrl-y");
+        cx.simulate_keystrokes(keys!("y"));
         assert!(found(cx));
         for (key, layer) in [
             ("2", Layer::Underground),
@@ -553,7 +569,7 @@ mod tests {
         assert!(to(cx, 30.), "at the edge");
         assert!(to(cx, 200.), "on the panel itself");
         assert!(!to(cx, 700.), "left");
-        cx.simulate_keystrokes("ctrl-f");
+        cx.simulate_keystrokes(keys!("f"));
         assert!(to(cx, 710.), "typing in search");
         cx.simulate_keystrokes("escape");
         assert!(!to(cx, 720.));
@@ -638,7 +654,7 @@ mod tests {
     fn typing_in_search_does_not_trigger_map_keys(cx: &mut TestAppContext) {
         let (view, mut cx) = open(cx);
         let cx = &mut cx;
-        cx.simulate_keystrokes("ctrl-f");
+        cx.simulate_keystrokes(keys!("f"));
         cx.simulate_input("test 2");
         cx.run_until_parked();
         view.update(cx, |this, cx| {

@@ -1,11 +1,20 @@
-//! Where the game is installed: Steam libraries from the registry.
+//! Where the game is installed: Steam libraries from the registry. There is no Elden Ring for the
+//! Mac, so there the map is only imported.
 
 use std::path::{Path, PathBuf};
 
+#[cfg(windows)]
 use windows_registry::{CURRENT_USER, LOCAL_MACHINE};
 
+#[cfg(windows)]
 const GAME: &str = "steamapps/common/ELDEN RING/Game";
 
+#[cfg(not(windows))]
+pub fn find_game() -> Option<PathBuf> {
+    None
+}
+
+#[cfg(windows)]
 pub fn find_game() -> Option<PathBuf> {
     let keys = [
         (CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
@@ -28,6 +37,7 @@ pub fn is_game(folder: &Path) -> bool {
 }
 
 /// The Steam folder and all libraries from its list.
+#[cfg(windows)]
 fn libraries(steam: PathBuf) -> Vec<PathBuf> {
     let list = std::fs::read_to_string(steam.join("steamapps/libraryfolders.vdf"));
     let mut all = vec![steam];
@@ -36,6 +46,7 @@ fn libraries(steam: PathBuf) -> Vec<PathBuf> {
 }
 
 /// Lines like `"path"  "D:\\steam"`.
+#[cfg(windows)]
 fn paths(list: &str) -> impl Iterator<Item = PathBuf> {
     list.lines().filter_map(|line| {
         let value = line.trim().strip_prefix("\"path\"")?.trim();
@@ -44,7 +55,7 @@ fn paths(list: &str) -> impl Iterator<Item = PathBuf> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
 

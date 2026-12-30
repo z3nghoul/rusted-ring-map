@@ -7,7 +7,7 @@
 use std::{
     collections::HashMap,
     fs::File,
-    os::windows::fs::FileExt,
+    io,
     path::{Path, PathBuf},
 };
 
@@ -135,7 +135,7 @@ impl Game {
         let mut done = 0;
         while done < data.len() {
             let place = entry.offset + (from + done) as u64;
-            let read = self.data[entry.archive].seek_read(&mut data[done..], place)?;
+            let read = read_at(&self.data[entry.archive], &mut data[done..], place)?;
             if read == 0 {
                 bail!("{path}: the archive ends too early");
             }
@@ -207,12 +207,20 @@ impl Game {
     }
 }
 
+/// Reads at an offset without a shared position, so threads don't get in each other's way.
+fn read_at(file: &File, buffer: &mut [u8], offset: u64) -> io::Result<usize> {
+    #[cfg(windows)]
+    return std::os::windows::fs::FileExt::seek_read(file, buffer, offset);
+    #[cfg(unix)]
+    return std::os::unix::fs::FileExt::read_at(file, buffer, offset);
+}
+
 /// Version of `eldenring.exe` without reading the whole file:
 /// it's in the resources, a fraction of a percent of 87 MB.
 pub fn file_version(exe: &Path) -> Option<String> {
     let file = File::open(exe).ok()?;
     let mut head = vec![0; 4096];
-    let read = file.seek_read(&mut head, 0).ok()?;
+    let read = read_at(&file, &mut head, 0).ok()?;
     head.truncate(read);
     let Some((at, size)) = resources(&head) else {
         return version(&std::fs::read(exe).ok()?);
@@ -220,7 +228,7 @@ pub fn file_version(exe: &Path) -> Option<String> {
     let mut part = vec![0; size];
     let mut read = 0;
     while read < size {
-        match file.seek_read(&mut part[read..], at + read as u64) {
+        match read_at(&file, &mut part[read..], at + read as u64) {
             Ok(0) | Err(_) => return None,
             Ok(more) => read += more,
         }
