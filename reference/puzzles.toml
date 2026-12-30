@@ -1,0 +1,733 @@
+# Puzzles and gestures. The texts are our own, nothing copied from the game or wikis.
+#
+#   at      where it is: an entity from the game scripts or the `id` of an existing marker
+#   flag    only if the game script raises it on solving; otherwise the mark is manual
+#   links   what is needed and what it gives: marker ids. Visible from both sides, so written once
+#   points  what else to touch: own markers of the same puzzle, sharing the hint
+#   goods   the gesture item: name and picture come from it
+#   until   the event after which it can't be obtained; set automatically for the old capital
+#   stays   in the old capital, but its burning takes nothing away
+#
+# What isn't in the maps isn't on the map: without the DLC its puzzles are simply skipped.
+
+# --- Hints for existing markers ---
+
+[[hint]]
+id = "invasion:11000180"
+ru = "Жест не нужен. Открой тайну статуи Радагона «Законом регрессии»: вторжение начнётся рядом с ней."
+en = "No gesture needed. Reveal the secret of Radagon's statue with Law of Regression: the invasion starts next to it."
+
+# --- Towers ---
+
+[[puzzle]]
+id = "oridys"
+at = 1045331620
+flag = 1045330205
+ru = "Печать башни Оридиса"
+en = "Seal of Oridys's Rise"
+hint.ru = "Ударь трёх призрачных черепах вокруг башни. Одна невидима: ищи всплески в пруду."
+hint.en = "Hit the three spectral turtles around the tower. One is invisible: look for splashes in the pond."
+links = ["lot:1045330100:m60_45_33_00:AEG099_630_9001"]
+points = [
+    { at = 1045330200, flag = 1045330200, ru = "Черепаха", en = "Turtle" },
+    { at = 1045330201, flag = 1045330201, ru = "Черепаха", en = "Turtle" },
+    { at = 1045330202, flag = 1045330202, ru = "Черепаха", en = "Turtle" },
+]
+
+[[puzzle]]
+id = "testu"
+at = 1035471210
+flag = 1035470215
+ru = "Печать башни Тэсту"
+en = "Seal of Testu's Rise"
+hint.ru = "Ударь трёх призрачных черепах вокруг башни. Одна сидит на дереве, одна внизу под скалой."
+hint.en = "Hit the three spectral turtles around the tower. One is up a tree, one is below the rocks."
+links = ["lot:1035470100:m60_35_47_00:AEG099_630_9000"]
+points = [
+    { at = 1035470200, flag = 1035470200, ru = "Черепаха", en = "Turtle" },
+    { at = 1035470201, flag = 1035470201, ru = "Черепаха", en = "Turtle" },
+    { at = 1035470202, flag = 1035470202, ru = "Черепаха", en = "Turtle" },
+]
+
+[[puzzle]]
+id = "chelona"
+at = 1033401610
+flag = 1033400615
+ru = "Печать башни Кхелоны"
+en = "Seal of Chelona's Rise"
+hint.ru = "Найди трёх огромных призрачных черепах и ударь каждую. Они далеко от башни: висят у обрывов и в воздухе."
+hint.en = "Find three giant spectral turtles and hit each. They are far from the tower: by the cliffs and in the air."
+links = ["lot:1033400100:m60_33_40_00:AEG099_630_9000"]
+points = [
+    { at = 1033400610, flag = 1033400610, ru = "Огромная черепаха", en = "Giant turtle" },
+    { at = 1033420610, flag = 1033420610, ru = "Огромная черепаха", en = "Giant turtle" },
+    { at = 1035410610, flag = 1035410610, ru = "Огромная черепаха", en = "Giant turtle" },
+]
+
+[[puzzle]]
+id = "mirage"
+at = "lot:1039530080:m60_39_53_00:AEG099_004_9001"
+flag = 1039530510
+ru = "Исчезнувшая Миражная башня"
+en = "The vanished Mirage Rise"
+hint.ru = "Осмотри статую беса, потом коснись трёх призрачных печатей в округе. Одна спрятана под ложным камнем: ударь его."
+hint.en = "Examine the imp statue, then touch the three phantom seals nearby. One is under an illusory rock: hit it."
+links = ["lot:1039530050:m60_39_53_00:AEG099_630_9000"]
+points = [
+    { at = 1039531650, flag = 1039530655, ru = "Призрачная печать", en = "Phantom seal" },
+    { at = 1039521650, flag = 1039520655, ru = "Призрачная печать", en = "Phantom seal" },
+    { at = 1040531650, flag = 1040530655, ru = "Призрачная печать", en = "Phantom seal" },
+]
+
+[[puzzle]]
+id = "lenne"
+at = 1052411200
+ru = "Печать башни Ленне"
+en = "Seal of Lenne's Rise"
+hint.ru = "Дверь не открыть. Прыгни на Потоке с духовного источника рядом на крышу и спустись на балкон."
+hint.en = "The door never opens. Ride Torrent up the nearby spiritspring to the roof and drop to the balcony."
+links = ["lot:1052410900:m60_52_41_00:AEG099_630_9000"]
+
+[[puzzle]]
+id = "albinauric"
+at = 1050561250
+flag = 1050560250
+ru = "Печать Альбинорской башни"
+en = "Seal of Albinauric Rise"
+hint.ru = "Два призрачных беса у входа должны подраться. Околдуй одного чародейной ветвью или призови прах бесов."
+hint.en = "The two spectral imps by the door must fight. Charm one with a Bewitching Branch or summon imp ashes."
+links = ["lot:1050560820:m60_50_56_00:AEG099_990_9002", "lot:1042350030:m60_42_35_00:AEG099_620_9002"]
+
+[[puzzle]]
+id = "heretical"
+at = 1052571210
+flag = 1052570210
+ru = "Печать Еретической башни"
+en = "Seal of Heretical Rise"
+hint.ru = "К балкону ведёт невидимый мост. Он начинается у обломка моста к юго-западу от благодати «Ледяное озеро»."
+hint.en = "An invisible bridge leads to the balcony. It starts at the broken bridge south-west of the Freezing Lake grace."
+links = ["lot:1052570900:m60_52_57_00:AEG099_630_9000", "grace:65525700"]
+
+[[puzzle]]
+id = "converted_tower"
+at = 1034431580
+flag = 1034430580
+ru = "Печать Изменённой башни"
+en = "Seal of the Converted Tower"
+hint.ru = "Сделай жест «Мудрость» перед статуей внутри."
+hint.en = "Perform the Erudition gesture before the statue inside."
+links = ["gesture:60845:1039390700", "lot:1034430100:m60_34_43_00:AEG099_630_9000"]
+
+[[puzzle]]
+id = "converted_fringe"
+at = 1039481610
+flag = 1039480610
+ru = "Печать башни на окраине"
+en = "Seal of the Converted Fringe Tower"
+hint.ru = "Надень блестящую корону академии и сделай жест «Мудрость» перед статуей."
+hint.en = "Wear an academy glintstone crown and perform the Erudition gesture before the statue."
+links = [
+    "gesture:60845:1039390700",
+    "lot:14000015:m14_00_00_00:AEG099_620_9056",
+    "lot:1039480100:m60_39_48_00:AEG099_630_9000",
+]
+
+[[puzzle]]
+id = "rabbath"
+at = 2051471601
+flag = 2051470600
+ru = "Завал у возвышения Раббата"
+en = "Blocked spring by Rabbath's Rise"
+hint.ru = "Груда камней выше источника держит его закрытым. Разбей её и прыгни на Потоке в башню."
+hint.en = "A stone pile above the spring keeps it sealed. Break it and jump with Torrent into the tower."
+links = ["place:69514600"]
+points = [{ at = 2051471600, flag = 2051470600, ru = "Груда камней", en = "Stone pile" }]
+
+[[puzzle]]
+id = "spring_scorpion"
+at = 2044461501
+flag = 2044460500
+ru = "Заваленный источник"
+en = "Blocked spiritspring"
+hint.ru = "Груда камней выше источника держит его закрытым. Разбей её и прыгни на Потоке."
+hint.en = "A stone pile above the spring keeps it sealed. Break it and jump with Torrent."
+points = [{ at = 2044461500, flag = 2044460500, ru = "Груда камней", en = "Stone pile" }]
+
+[[puzzle]]
+id = "spring_mausoleum"
+at = 2046461501
+flag = 2046460500
+ru = "Заваленный источник"
+en = "Blocked spiritspring"
+hint.ru = "Груда камней выше источника держит его закрытым. Разбей её и прыгни на Потоке."
+hint.en = "A stone pile above the spring keeps it sealed. Break it and jump with Torrent."
+points = [{ at = 2046461500, flag = 2046460500, ru = "Груда камней", en = "Stone pile" }]
+
+[[puzzle]]
+id = "spring_reprimand"
+at = 2049421601
+flag = 2049420600
+ru = "Заваленный источник"
+en = "Blocked spiritspring"
+hint.ru = "Груда камней выше источника держит его закрытым. Разбей её и прыгни на Потоке."
+hint.en = "A stone pile above the spring keeps it sealed. Break it and jump with Torrent."
+points = [{ at = 2049421600, flag = 2049420600, ru = "Груда камней", en = "Stone pile" }]
+
+[[puzzle]]
+id = "spring_bonny"
+at = 2049441601
+flag = 2049440600
+ru = "Заваленный источник"
+en = "Blocked spiritspring"
+hint.ru = "Груда камней выше источника держит его закрытым. Разбей её и прыгни на Потоке."
+hint.en = "A stone pile above the spring keeps it sealed. Break it and jump with Torrent."
+points = [{ at = 2049441600, flag = 2049440600, ru = "Груда камней", en = "Stone pile" }]
+
+# --- Hero's graves ---
+
+[[puzzle]]
+id = "fringefolk"
+at = 18001600
+flag = 18000400
+ru = "Колесница в могиле героя окраин"
+en = "Chariot of Fringefolk Hero's Grave"
+hint.ru = "Под потолком висят большие кувшины. Сбей один стрелой, когда колесница проезжает под ним."
+hint.en = "Large jars hang from the ceiling. Shoot one down when the chariot passes below."
+links = ["place:180001", "enemy:m18_00_00_00:c8120_9000"]
+
+[[puzzle]]
+id = "auriza"
+at = 30101500
+flag = 30100465
+ru = "Колесницы в могиле героя Аурицы"
+en = "Chariots of Auriza Hero's Grave"
+hint.ru = "Их надо столкнуть. Дойди низом до огненного столба и выстрели в него, поднимись на лифте и спрыгни в нишу у широкого спуска: выедет третья колесница."
+hint.en = "Make them collide. Reach the fire pillar below and shoot it, take the lift up and drop into the alcove by the wide ramp: a third chariot appears."
+links = ["place:301000", "lot:30100100:m30_10_00_00:c1000_9001"]
+
+[[puzzle]]
+id = "sainted"
+at = 30081540
+flag = 30080540
+ru = "Дверь в могиле героя-святого"
+en = "Door of Sainted Hero's Grave"
+hint.ru = "Дверь откроет смерть стража-тени. Он неуязвим в темноте: подойди вплотную и вымани его в круг света."
+hint.en = "The door opens when the shadow guardian dies. It is immune in the dark: get close and lure it into the circle of light."
+links = ["place:300800", "boss:30080800"]
+points = [{ at = 30080450, flag = 30080540, ru = "Страж двери", en = "Door guardian" }]
+
+[[puzzle]]
+id = "giants"
+at = 30171540
+flag = 30170540
+ru = "Дверь в могиле победителя великанов"
+en = "Door of Giant-Conquering Hero's Grave"
+hint.ru = "Дверь откроет смерть тролля-тени. Он неуязвим в темноте: подойди вплотную и вымани его в круг света."
+hint.en = "The door opens when the shadow troll dies. It is immune in the dark: get close and lure it into the circle of light."
+links = ["place:301700", "boss:30170800"]
+points = [{ at = 30170400, flag = 30170540, ru = "Страж двери", en = "Door guardian" }]
+
+# --- Statues ---
+
+[[puzzle]]
+id = "radagon"
+at = 11000716
+flag = 11009556
+ru = "Тайна статуи Радагона"
+en = "Secret of Radagon's statue"
+hint.ru = "Встань у статуи и произнеси молитву «Закон регрессии». Ей научит Корин, если отдать ему «Основы Золотого порядка»."
+hint.en = "Cast Law of Regression by the statue. Corhyn teaches it once you give him the Golden Order Principia."
+links = ["lot:11000910:m11_00_00_00:AEG099_990_9001", "npc:m11_10_00_00:c0000_9023", "invasion:11000180"]
+
+[[puzzle]]
+id = "marika_keep"
+at = 21011576
+flag = 21010576
+ru = "Статуя Марики"
+en = "Statue of Marika"
+hint.ru = "Сделай жест «О матерь» перед статуей: откроется путь во внутренние земли."
+hint.en = "Perform the O Mother gesture before the statue: the way to the Hinterland opens."
+links = ["gesture:60864:2050451680", "grace:69504800"]
+
+[[puzzle]]
+id = "study_hall"
+at = 34111150
+ru = "Перевёрнутый читальный зал"
+en = "Inverted study hall"
+hint.ru = "Поставь на пьедестал Карианскую перевёрнутую статую: зал перевернётся и откроет путь к башне."
+hint.en = "Set the Carian Inverted Statue on the pedestal: the hall turns over and opens the way to the tower."
+links = ["lot:103910:m60_34_50_00:c2050_9000", "place:341101"]
+
+# --- Fires ---
+
+[[puzzle]]
+id = "jellyfish"
+at = 1051561500
+flag = 1051569206
+ru = "Сёстры-медузы"
+en = "Jellyfish sisters"
+hint.ru = "Призови прах призрачной медузы рядом с одинокой медузой у руин: печать на двери исчезнет."
+hint.en = "Summon the Spirit Jellyfish ashes next to the lone jellyfish by the ruins: the seal on the door will vanish."
+links = [
+    "lot:101900:m11_10_00_00:c0000_9011",
+    "gesture:60829:1051560700",
+    "lot:1051560900:m60_51_56_00:AEG099_630_9000",
+]
+
+[[puzzle]]
+id = "ordina"
+at = "place:65485700"
+flag = 1048570350
+ru = "Барьер Ордины"
+en = "Ordina's barrier"
+hint.ru = "Войди в испытание у печати и зажги четыре огня на статуях. Лучники невидимы: смотри на следы."
+hint.en = "Enter the trial at the seal and light the four figures. The archers are invisible: watch for footprints."
+links = ["grace:150004"]
+points = [
+    { at = 1048571370, flag = 1048570370, ru = "Огонь Ордины", en = "Ordina flame" },
+    { at = 1048571371, flag = 1048570371, ru = "Огонь Ордины", en = "Ordina flame" },
+    { at = 1048571372, flag = 1048570372, ru = "Огонь Ордины", en = "Ordina flame" },
+    { at = 1048571373, flag = 1048570373, ru = "Огонь Ордины", en = "Ordina flame" },
+]
+
+[[puzzle]]
+id = "sellia_chests"
+at = 1049391600
+flag = 1049390200
+ru = "Огонь Селлии"
+en = "Sellia flame"
+hint.ru = "Зажги огонь на крыше башни: пропадут печати с трёх домов с сундуками."
+hint.en = "Light the brazier on top of the tower: the seals on three houses with chests vanish."
+links = [
+    "lot:1050390910:m60_50_39_00:AEG099_630_9001",
+    "lot:1050390900:m60_50_39_00:AEG099_630_9000",
+    "lot:1049390910:m60_49_39_00:AEG099_630_9001",
+]
+
+[[puzzle]]
+id = "sellia_gate"
+at = 1050391600
+flag = 1050390201
+ru = "Огонь Селлии"
+en = "Sellia flame"
+hint.ru = "Зажги огонь на крыше башни: пропадёт первая из двух печатей на пути к сидячему склепу."
+hint.en = "Light the brazier on top of the tower: the first of two seals on the way to the chair-crypt vanishes."
+links = ["boss:1049390800"]
+
+[[puzzle]]
+id = "sellia_crypt"
+at = 1049391601
+flag = 1049390201
+ru = "Огонь Селлии"
+en = "Sellia flame"
+hint.ru = "Зажги огонь на крыше башни: пропадёт вторая из двух печатей на пути к сидячему склепу."
+hint.en = "Light the brazier on top of the tower: the second of two seals on the way to the chair-crypt vanishes."
+links = ["boss:1049390800"]
+
+[[puzzle]]
+id = "siofra"
+at = 12021609
+flag = 12020609
+ru = "Рогатые останки у реки Сиофра"
+en = "Horned remains by Siofra River"
+hint.ru = "Зажги восемь огней на столбах вокруг, потом коснись останков."
+hint.en = "Light the eight fires on the pillars around, then touch the remains."
+links = ["boss:12080800"]
+points = [
+    { at = 12021600, flag = 12020600, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021601, flag = 12020601, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021602, flag = 12020602, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021603, flag = 12020603, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021604, flag = 12020604, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021605, flag = 12020605, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021606, flag = 12020606, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021607, flag = 12020607, ru = "Огонь на столбе", en = "Pillar fire" },
+]
+
+[[puzzle]]
+id = "nokron"
+at = 12021629
+flag = 12020629
+ru = "Рогатые останки в Нокроне"
+en = "Horned remains in Nokron"
+hint.ru = "Зажги шесть огней на столбах вокруг, потом коснись останков."
+hint.en = "Light the six fires on the pillars around, then touch the remains."
+links = ["boss:12090800"]
+points = [
+    { at = 12021620, flag = 12020620, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021621, flag = 12020621, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021622, flag = 12020622, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021623, flag = 12020623, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021624, flag = 12020624, ru = "Огонь на столбе", en = "Pillar fire" },
+    { at = 12021625, flag = 12020625, ru = "Огонь на столбе", en = "Pillar fire" },
+]
+
+# --- Other ---
+
+[[puzzle]]
+id = "howl"
+at = "place:61453701"
+ru = "Вой над руинами"
+en = "Howling over the ruins"
+hint.ru = "Спроси о вое торговца Кале, потом сделай под руинами жест «Щелчок пальцами»."
+hint.en = "Ask merchant Kalé about the howl, then perform Finger Snap below the ruins."
+links = ["gesture:60830:1042360710", "npc:m60_45_37_00:c2010_9000"]
+
+[[puzzle]]
+id = "three_fingers"
+at = 35001500
+flag = 35000500
+ru = "Дверь Трёх Пальцев"
+en = "Door of the Three Fingers"
+hint.ru = "Сними всю броню, иначе дверь не откроется. Осторожно: за ней Яростное Пламя, оно меняет концовку."
+hint.en = "Take off all armour or the door stays shut. Careful: the Frenzied Flame behind it changes your ending."
+links = ["grace:350004"]
+
+[[puzzle]]
+id = "sword_altars"
+at = 40001690
+ru = "Алтарь меча"
+en = "Sword altar"
+hint.ru = "Возьми меч в каменных ножнах с любого из трёх алтарей и поднеси к двум другим: станет мечом света или мечом тьмы."
+hint.en = "Take the Stone-Sheathed Sword from any of the three altars and offer it at the other two: it becomes the Sword of Light or of Darkness."
+links = ["lot:2045470900:m40_00_00_00:AEG464_036_0500", "lot:2050460900:m61_50_46_00:AEG099_630_9000"]
+points = [
+    { at = 2045471690, ru = "Алтарь меча", en = "Sword altar" },
+    { at = 2050461690, ru = "Алтарь меча", en = "Sword altar" },
+]
+
+[[puzzle]]
+id = "unte_golem"
+at = 2050460300
+ru = "Погасший великан печи"
+en = "Dormant Furnace Golem"
+hint.ru = "Он загораживает проход. Брось в его печь большой огненный горшок: он встанет и уйдёт с места."
+hint.en = "It blocks the passage. Throw a hefty fire or furnace pot into its furnace: it wakes and moves away."
+links = ["lot:2050460900:m61_50_46_00:AEG099_630_9000"]
+
+[[puzzle]]
+id = "bell_rhia"
+at = 2050401600
+flag = 2050407000
+ru = "Висячий колокол руин Рии"
+en = "Hanging bell of Rhia"
+hint.ru = "Используй у колокола ожерелье с отверстиями, его даёт граф Имир."
+hint.en = "Use the Hole-Laden Necklace at the bell; Count Ymir gives it."
+links = ["lot:106600:m61_51_45_00:c0000_9004", "lot:2050400000:m61_50_40_00:AEG052_407_3000"]
+
+[[puzzle]]
+id = "bell_dheo"
+at = 2053461600
+flag = 2053467600
+ru = "Висячий колокол руин Део"
+en = "Hanging bell of Dheo"
+hint.ru = "Используй у колокола ожерелье с отверстиями, его даёт граф Имир."
+hint.en = "Use the Hole-Laden Necklace at the bell; Count Ymir gives it."
+links = ["lot:106600:m61_51_45_00:c0000_9004", "lot:2053460600:m61_53_46_00:AEG052_407_1000"]
+
+[[puzzle]]
+id = "bell_miyr"
+at = 2051451600
+ru = "Висячий колокол руин Миир"
+en = "Hanging bell of Miyr"
+hint.ru = "Сначала позвони в колокола Рии и Део и поговори с графом Имиром. Потом используй ожерелье здесь."
+hint.en = "Ring the bells of Rhia and Dheo and talk to Count Ymir first. Then use the necklace here."
+links = ["lot:106600:m61_51_45_00:c0000_9004", "boss:25000800", "puzzle:bell_rhia", "puzzle:bell_dheo"]
+
+# --- Gestures ---
+
+[[gesture]]
+goods = 9001
+flag = 60801
+at = [1051360735]
+hint.ru = "Поговори с Теролиной на фестивале Радана."
+hint.en = "Talk to Therolina during the Radahn festival."
+links = ["npc:m60_51_36_00:c0000_9012"]
+until = { flag = 9413, ru = "конец фестиваля Радана", en = "the Radahn festival ends" }
+
+[[gesture]]
+goods = 9002
+flag = 60802
+at = [16001707]
+hint.ru = "Появится на полу поместья после победы над Рикардом."
+hint.en = "Appears on the manor floor after Rykard is defeated."
+
+[[gesture]]
+goods = 9003
+flag = 60803
+at = [11100711]
+hint.ru = "Поговори с Родерикой, когда она станет наставницей духов и усилит твой прах."
+hint.en = "Talk to Roderika once she is a spirit tuner and has strengthened your ashes."
+links = ["npc:m11_10_00_00:c0000_9011"]
+
+[[gesture]]
+goods = 9004
+flag = 60804
+at = [11100785]
+hint.ru = "Не бей вторженца, пока он кланяется: дождись конца поклона."
+hint.en = "Do not hit the invader while he bows: let him finish."
+links = ["invasion:11100180"]
+
+[[gesture]]
+goods = 9005
+flag = 60805
+at = [1039510700]
+hint.ru = "Отдай Боку золотую швейную иглу и позволь звать себя повелителем."
+hint.en = "Give Boc the gold sewing needle and let him call you lord."
+links = ["npc:m60_39_51_00:c4110_9000"]
+
+[[gesture]]
+goods = 9008
+flag = 60808
+at = [39200700, 1052380260, 1045520730]
+hint.ru = "Призови Великого Трагота перед боем и посмотри на его приветствие. Подойдёт любое из мест."
+hint.en = "Summon Great Horned Tragoth before the fight and watch his greeting. Any of the places works."
+
+[[gesture]]
+goods = 9009
+flag = 60809
+at = [18001640]
+hint.ru = "Лежит на уступе за солдатом Годрика."
+hint.en = "Lies on a ledge past the Soldier of Godrick."
+
+[[gesture]]
+goods = 9010
+flag = 60810
+at = [1039400701, 1038430700, 1036490700]
+hint.ru = "Отдай Хёйтте виноград Шабрири и расспроси её."
+hint.en = "Give Hyetta a Shabriri Grape and talk to her."
+links = ["npc:m60_39_40_00:c0000_9001", "lot:1039410200:m60_39_41_00:AEG099_090_9000"]
+
+[[gesture]]
+goods = 9016
+flag = 60816
+at = [31000850]
+hint.ru = "Открой сундук Лоскутика, попадись в ловушку и вернись к нему поговорить."
+hint.en = "Open Patches' chest, get caught by the trap and come back to talk."
+links = ["npc:m31_00_00_00:c0000_9002"]
+
+[[gesture]]
+goods = 9017
+flag = 60817
+at = [1044360700]
+hint.ru = "Стань учеником Селлены."
+hint.en = "Become Sellen's apprentice."
+links = ["npc:m60_44_36_00:c0000_9000"]
+
+[[gesture]]
+goods = 9018
+flag = 60818
+at = [31000850]
+hint.ru = "Помирись с Лоскутиком, напади снова и дай ему сильно тебя ранить."
+hint.en = "Make peace with Patches, attack him again and let him wound you badly."
+links = ["npc:m31_00_00_00:c0000_9002"]
+
+[[gesture]]
+goods = 9019
+flag = 60819
+at = [31000850]
+hint.ru = "Когда Лоскутик сдастся в бою, пощади его."
+hint.en = "Spare Patches when he surrenders in the fight."
+links = ["npc:m31_00_00_00:c0000_9002"]
+
+[[gesture]]
+goods = 9021
+flag = 60821
+at = [1051360700]
+hint.ru = "Поговори с Джерреном на фестивале Радана."
+hint.en = "Talk to Jerren during the Radahn festival."
+links = ["npc:m60_51_36_00:c0000_9005"]
+
+[[gesture]]
+goods = 9022
+flag = 60822
+at = [11001391]
+hint.ru = "Подними у тела в укреплённом особняке."
+hint.en = "Take it from the body in the Fortified Manor."
+
+[[gesture]]
+goods = 9023
+flag = 60823
+at = [1050560700]
+hint.ru = "Не бей Джуно Хослоу, пока он не закончит жест."
+hint.en = "Do not hit Juno Hoslow until he finishes the gesture."
+links = ["invasion:7604"]
+
+[[gesture]]
+goods = 9024
+flag = 60824
+at = [1036411500, 1038451500]
+hint.ru = "Подними у лагеря огненных монахов. Хватит одного из двух мест."
+hint.en = "Pick it up at a Fire Monk camp. Either of the two places is enough."
+
+[[gesture]]
+goods = 9026
+flag = 60826
+at = ["npc:m60_42_36_00:c0000_9000"]
+hint.ru = "Одолей полубога и прочти послание там, где стоял Варрэ. Успей до разговора с ним у Храма Роз."
+hint.en = "Beat a demigod and read the message where Varré stood. Do it before talking to him at the Rose Church."
+links = ["npc:m60_42_36_00:c0000_9000"]
+
+[[gesture]]
+goods = 9043
+flag = 60843
+at = [11100720]
+hint.ru = "Коснись Двух Пальцев рядом с Энией."
+hint.en = "Touch the Two Fingers beside Enia."
+
+[[gesture]]
+goods = 9028
+flag = 60828
+at = [1043390710, 1039440700]
+hint.ru = "Помоги Александру выбраться из земли и поговори с ним."
+hint.en = "Help Alexander out of the ground and talk to him."
+links = ["npc:m60_43_39_00:c4490_9000", "npc:m60_39_44_00:c4490_9000"]
+
+[[gesture]]
+goods = 9029
+flag = 60829
+at = [1051560700]
+hint.ru = "Призови прах призрачной медузы рядом с призрачной медузой."
+hint.en = "Summon the Spirit Jellyfish ashes next to the lone jellyfish."
+links = ["lot:101900:m11_10_00_00:c0000_9011"]
+
+[[gesture]]
+goods = 9030
+flag = 60830
+at = [1042360710]
+hint.ru = "Услышь вой у руин в Туманном лесу и спроси о нём Кале."
+hint.en = "Hear the howl at the Mistwood ruins and ask Kalé about it."
+links = ["npc:m60_42_36_00:c3200_9000"]
+
+[[gesture]]
+goods = 9032
+flag = 60832
+at = [31000850]
+hint.ru = "Когда Лоскутик вернётся в пещеру из Сумрачного замка, напади и дай ему сдаться."
+hint.en = "Once Patches is back in the cave from the Shaded Castle, attack and let him surrender."
+links = ["npc:m31_00_00_00:c0000_9002"]
+
+[[gesture]]
+goods = 9033
+flag = 60833
+at = [1041371520]
+hint.ru = "Подними у тела на обломках."
+hint.en = "Take it from the body on the debris."
+
+[[gesture]]
+goods = 9035
+flag = 60835
+at = [1041380720]
+hint.ru = "Поговори с Родерикой в лачуге."
+hint.en = "Talk to Roderika in the shack."
+links = ["npc:m60_41_38_00:c0000_9000"]
+
+[[gesture]]
+goods = 9036
+flag = 60836
+at = [10001349]
+hint.ru = "Подними у тела на крыше замка."
+hint.en = "Take it from the body on the castle roof."
+
+[[gesture]]
+goods = 9037
+flag = 60837
+at = [1036430700]
+hint.ru = "Купи у Чёрного стража варёную креветку и поговори с ним."
+hint.en = "Buy boiled prawn from Blackguard and talk to him."
+links = ["npc:m60_36_43_00:c0000_9000"]
+
+[[gesture]]
+goods = 9039
+flag = 60839
+at = [14000700]
+hint.ru = "Пройди перерождение у Ренналы."
+hint.en = "Be reborn by Rennala."
+links = ["npc:m14_00_00_00:c2030_9001"]
+
+[[gesture]]
+goods = 9040
+flag = 60840
+at = [11100765]
+hint.ru = "Заговори с Эншей у двери Гидеона."
+hint.en = "Talk to Ensha by Gideon's door."
+links = ["npc:m11_10_00_00:c0000_9024"]
+
+[[gesture]]
+goods = 9041
+flag = 60841
+at = [11100770]
+hint.ru = "Поговори с Корином."
+hint.en = "Talk to Corhyn."
+links = ["npc:m11_10_00_00:c0000_9023"]
+
+[[gesture]]
+goods = 9042
+flag = 60842
+at = [1050380700]
+hint.ru = "Купи у Гоури «Потоки паразитов» и дослушай его."
+hint.en = "Buy Pest Threads from Gowry and hear him out."
+links = ["npc:m60_50_38_00:c0000_9002"]
+
+[[gesture]]
+goods = 9045
+flag = 60845
+at = [1039390700]
+hint.ru = "Найди в академии второй волшебный ключ и отдай Топсу."
+hint.en = "Find the second glintstone key in the academy and give it to Thops."
+links = ["npc:m60_39_39_00:c0000_9000", "lot:14000930:m14_00_00_00:AEG099_620_9052"]
+
+[[gesture]]
+goods = 9046
+flag = 60846
+at = ["grace:63435000"]
+hint.ru = "Отдохни здесь у благодати и поговори с Мелиной."
+hint.en = "Rest at the grace here and talk to Melina."
+links = ["grace:63435000"]
+
+[[gesture]]
+goods = 9047
+flag = 60847
+at = [12020710]
+hint.ru = "Поговори с братом Ди."
+hint.en = "Talk to D's brother."
+links = ["npc:m12_02_00_00:c0000_9027"]
+
+[[gesture]]
+goods = 9048
+flag = 60848
+at = [11000715]
+stays = true
+hint.ru = "Реши загадку Радагона и назови Золотой Маске ответ."
+hint.en = "Solve the riddle of Radagon and tell Goldmask the answer."
+links = ["npc:m11_00_00_00:c3666_9000", "puzzle:radagon"]
+
+[[gesture]]
+goods = 2009001
+flag = 60860
+at = ["lot:2048450510:m61_48_45_00:AEG099_090_9001"]
+hint.ru = "Даётся вместе с посланием от монаха."
+hint.en = "Comes together with the monk's missive."
+links = ["lot:2048450510:m61_48_45_00:AEG099_090_9001"]
+
+[[gesture]]
+goods = 2009002
+flag = 60861
+at = [2053481699]
+hint.ru = "Подними с земли."
+hint.en = "Pick it up from the ground."
+
+[[gesture]]
+goods = 2009003
+flag = 60863
+at = [20011198]
+hint.ru = "Лежит на арене после победы. Если консорт очарует тебя в бою, жест дадут сразу."
+hint.en = "Lies in the arena after the victory. If the consort charms you in the fight, you get it at once."
+links = ["boss:20010800"]
+
+[[gesture]]
+goods = 2009004
+flag = 60864
+at = [2050451680]
+hint.ru = "Подними у безголового тела под деревом."
+hint.en = "Take it from the headless body under the tree."

@@ -1,0 +1,30 @@
+/target/
+
+# Prepared map and markers
+/data/
+markers.json
+
+# Saves contain a Steam ID
+*.sl2
+*.sl2.bak
+*.co2
+*.co2.bak
+
+# Game files
+regulation.bin
+*.dcx
+*.bnd
+*.bhd
+*.bdt
+*.tpfbhd
+*.tpfbdt
+*.tpf
+*.dds
+*.msb
+*.fmg
+*.emevd
+
+.claude/
+
+# Packed builds
+/dist/

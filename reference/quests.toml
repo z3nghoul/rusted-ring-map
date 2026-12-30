@@ -1,0 +1,4773 @@
+# Quests step by step. The texts are our own, nothing copied from the game or wikis.
+#
+# A step:
+#   do        talk, bring: deliver `item` (lying at marker `from`), take: pick up `item`,
+#             kill, go: anything else, then `what` is required
+#   at        `id` of the marker where it happens; `what`: a label if the marker name isn't enough
+#   done      the step is done if any of the flags is raised, or all of `done_all`
+#   requires  the game won't count this step without these: if it's done, so are they
+#   after     order only: a step done early says nothing about the earlier ones
+#   needs     `id` of a character the step is impossible without; `hostile_ok`: scripted hostility
+#   optional  can be skipped; `ends`: the quest ends here; `fork`: only one of a group can be picked
+#   until     event from `[event]` after which the step can't be done
+#
+# A quest with `dlc = true` is in the DLC, and without it we say nothing about it.
+#
+# Flags come from the game scripts. Steps within a quest go from earliest to latest.
+
+# Where sins are forgiven, and which characters that reconciles with the player (the church script).
+[forgive]
+at = "grace:62374600"
+people = [
+    "person:3100", "person:3180", "person:3260", "person:3360", "person:3380", "person:3400", "person:3420",
+    "person:3440", "person:3460", "person:3560", "person:3580", "person:3600", "person:3620", "person:3660",
+    "person:3760", "person:3800", "person:3820", "person:3880", "person:3900", "person:3940", "person:4040",
+    "person:4060", "person:4100", "person:4120", "person:4140", "person:4160", "person:4180", "person:4200",
+    "person:4220", "person:4240", "person:4260", "person:4380", "person:4400", "person:4420", "person:4460",
+    "person:4480", "person:4500", "person:n110600", "person:n132001", "person:n132400", "person:n141300",
+    "person:n141400", "person:n141800",
+]
+
+[event.three_sisters]
+flags = [1034509419, 3062]
+ru = "приход к трём башням за поместьем Кария"
+en = "reaching the three towers behind Caria Manor"
+
+[event.served]
+flags = [1034509410, 9412]
+ru = "служба Ренни или победа над Раданом"
+en = "entering Ranni's service or beating Radahn"
+
+[event.festival]
+flags = [3611, 3612, 3613, 9412]
+ru = "твой приход на фестиваль Радана"
+en = "your arrival at the Radahn festival"
+
+[event.radahn]
+flags = [9412]
+ru = "победа над Раданом"
+en = "beating Radahn"
+
+[event.nokron]
+flags = [12027080, 1034499238, 3614, 3615, 3616, 3617]
+ru = "находка клинка в Нокроне"
+en = "taking the blade in Nokron"
+
+[event.astel]
+flags = [3617]
+ru = "победа над Астелем с Кольцом тёмной луны"
+en = "beating Astel while owning the Dark Moon Ring"
+
+[event.keep]
+flags = [4406, 4923, 4928]
+ru = "приход в Хранилище Пристанища Теней"
+en = "entering the Shadow Keep storehouse"
+
+[event.gratitude]
+flags = [21019320, 4928]
+ru = "последняя благодарность Ансбаха или бой NPC в Энир-Илим"
+en = "Ansbach's final thanks or the NPC battle in Enir-Ilim"
+
+[event.battle]
+flags = [4928]
+ru = "бой NPC в Энир-Илим"
+en = "the NPC battle in Enir-Ilim"
+
+[event.consort]
+flags = [20010800]
+ru = "победа над последним боссом дополнения"
+en = "beating the last boss of the expansion"
+
+# --- Millicent ---
+
+[[quest]]
+id = "millicent"
+person = "person:4180"
+steps = [
+    "millicent.gowry", "millicent.oneil", "millicent.needle", "millicent.repaired", "millicent.cure",
+    "millicent.church", "millicent.shack", "millicent.prosthesis", "millicent.altus", "millicent.apostle",
+    "millicent.windmill", "millicent.mountains", "millicent.prayer", "millicent.spirit", "millicent.help",
+    "millicent.attack", "millicent.farewell", "millicent.gift", "millicent.malenia", "millicent.flower",
+]
+
+[[step]]
+id = "millicent.gowry"
+do = "talk"
+at = "npc:m60_50_38_00:c0000_9002"
+needs = "person:4160"
+done = [1050389205]
+hint.ru = "Согласись помочь. Рядом с хижиной бродит большой пёс."
+hint.en = "Agree to help. A large dog prowls near the shack."
+
+[[step]]
+id = "millicent.oneil"
+do = "take"
+item = "Unalloyed Gold Needle"
+at = "boss:1049380800"
+done = [1049380800]
+after = ["millicent.gowry"]
+hint.ru = "Он стоит посреди алого болота: верхом гниль копится медленнее."
+hint.en = "He stands in the middle of the scarlet swamp; riding slows the rot."
+
+[[step]]
+id = "millicent.needle"
+do = "bring"
+item = "Unalloyed Gold Needle"
+from = "boss:1049380800"
+at = "npc:m60_50_38_00:c0000_9002"
+needs = "person:4160"
+done = [1050389207]
+requires = ["millicent.gowry", "millicent.oneil"]
+hint.ru = "Отдай сломанную иглу на починку."
+hint.en = "Hand over the broken needle for repair."
+
+[[step]]
+id = "millicent.repaired"
+do = "take"
+item = "Unalloyed Gold Needle"
+at = "lot:103100:m60_50_38_00:c0000_9002"
+needs = "person:4160"
+done = [1050389210, 400310]
+requires = ["millicent.needle"]
+hint.ru = "Отдохни у благодати и поговори с Гоури снова: игла будет готова."
+hint.en = "Rest at a grace and talk to Gowry again: the needle will be ready."
+
+[[step]]
+id = "millicent.cure"
+do = "bring"
+item = "Unalloyed Gold Needle"
+from = "lot:103100:m60_50_38_00:c0000_9002"
+at = "npc:m60_50_38_00:c0000_9001"
+needs = "person:4180"
+done = [1050389255]
+requires = ["millicent.repaired"]
+hint.ru = "Путь к церкви закрыт печатью в Селлии: зажги огни на трёх башнях города."
+hint.en = "A seal in Sellia blocks the way to the church: light the flames on the town's three towers."
+
+[[step]]
+id = "millicent.church"
+do = "talk"
+at = "npc:m60_50_38_00:c0000_9001"
+needs = "person:4180"
+done = [1050389257]
+requires = ["millicent.cure"]
+hint.ru = "Отдохни у благодати и вернись: она очнётся и отдаст талисман."
+hint.en = "Rest at a grace and come back: she will be awake and give you a talisman."
+
+[[step]]
+id = "millicent.shack"
+do = "talk"
+at = "npc:m60_50_38_00:c0000_9003"
+needs = "person:4180"
+done = [1050389266]
+requires = ["millicent.church"]
+hint.ru = "После отдыха у благодати она ждёт у хижины Гоури."
+hint.en = "After resting at a grace she waits by Gowry's shack."
+
+[[step]]
+id = "millicent.prosthesis"
+do = "take"
+item = "Valkyrie's Prosthesis"
+at = "lot:1039540300:m60_39_54_00:AEG099_630_9000"
+done = [1039547300]
+after = ["millicent.shack"]
+hint.ru = "Сундук в Сумрачном замке. Хозяина замка побеждать не нужно."
+hint.en = "A chest in the Shaded Castle. You do not have to beat the castle's boss."
+
+[[step]]
+id = "millicent.altus"
+do = "bring"
+item = "Valkyrie's Prosthesis"
+from = "lot:1039540300:m60_39_54_00:AEG099_630_9000"
+at = "npc:m60_38_51_00:c0000_9002"
+needs = "person:4180"
+done = [1038519257]
+requires = ["millicent.shack", "millicent.prosthesis"]
+hint.ru = "Поговори с ней и отдай протез."
+hint.en = "Talk to her and hand over the prosthesis."
+
+[[step]]
+id = "millicent.apostle"
+do = "kill"
+at = "boss:1042550800"
+done = [1042550800]
+after = ["millicent.altus"]
+hint.ru = "Он на вершине деревни с мельницами. Без этой победы Миллисента туда не придёт."
+hint.en = "He is at the top of the windmill village. Millicent will not come there without this victory."
+
+[[step]]
+id = "millicent.windmill"
+do = "talk"
+at = "npc:m60_42_55_00:c0000_9001"
+needs = "person:4180"
+done = [1042559205]
+requires = ["millicent.altus", "millicent.apostle"]
+hint.ru = "Отдохни у благодати рядом, и она появится."
+hint.en = "Rest at the nearby grace and she will appear."
+
+[[step]]
+id = "millicent.mountains"
+do = "talk"
+at = "npc:m60_51_56_00:c0000_9001"
+needs = "person:4180"
+done = [1051569256]
+requires = ["millicent.windmill"]
+hint.ru = "Говори, пока она не начнёт повторяться."
+hint.en = "Keep talking until she repeats herself."
+
+[[step]]
+id = "millicent.prayer"
+do = "talk"
+at = "npc:m15_00_00_00:c0000_9015"
+needs = "person:4180"
+done = [15009206]
+requires = ["millicent.mountains"]
+hint.ru = "Она в нижней части Святого Древа, говори до конца."
+hint.en = "She is in the lower part of the Haligtree; exhaust her dialogue."
+
+[[step]]
+id = "millicent.spirit"
+do = "kill"
+what.ru = "древесный дух у озера гнили"
+what.en = "the tree spirit by the lake of rot"
+at = "grace:150003"
+done = [15000398]
+after = ["millicent.prayer"]
+hint.ru = "От этой благодати спустись к гнилой воде: дух поднимется оттуда. Потом отойди подальше или отдохни."
+hint.en = "Go down from this grace to the rotten water: the spirit rises there. Then walk away or rest."
+
+[[step]]
+id = "millicent.help"
+do = "go"
+what.ru = "Выбрать золотой знак: помочь Миллисенте"
+what.en = "Pick the golden sign: help Millicent"
+at = "npc:m15_00_00_00:c0000_9018"
+needs = "person:4180"
+fork = "millicent"
+done = [7610]
+requires = ["millicent.prayer", "millicent.spirit"]
+hint.ru = "Знак у воды, где был дух. Бой вместе с ней против четырёх сестёр, квест идёт дальше."
+hint.en = "The sign is by the water where the spirit was. You fight four sisters at her side and the quest goes on."
+
+[[step]]
+id = "millicent.attack"
+do = "go"
+what.ru = "Выбрать красный знак: напасть на Миллисенту"
+what.en = "Pick the red sign: attack Millicent"
+at = "invasion:7611"
+needs = "person:4180"
+fork = "millicent"
+ends = true
+done = [7611]
+requires = ["millicent.prayer", "millicent.spirit"]
+hint.ru = "Награда: её талисман. Квест на этом кончится, иглу уже не получить."
+hint.en = "The reward is her talisman. The quest ends here and the needle is lost."
+
+[[step]]
+id = "millicent.farewell"
+do = "talk"
+at = "npc:m15_00_00_00:c0000_9018"
+needs = "person:4180"
+done = [15009207, 15009210, 15009211]
+requires = ["millicent.help"]
+hint.ru = "После боя она сидит у воды рядом. Говори до конца."
+hint.en = "After the fight she sits by the water. Exhaust her dialogue."
+
+[[step]]
+id = "millicent.gift"
+do = "take"
+item = "Unalloyed Gold Needle"
+at = "lot:113210:m15_00_00_00:c0000_9018"
+done = [400321]
+requires = ["millicent.help"]
+after = ["millicent.farewell"]
+hint.ru = "Отдохни у благодати и вернись на то же место."
+hint.en = "Rest at a grace and come back to the same spot."
+
+[[step]]
+id = "millicent.malenia"
+do = "kill"
+at = "boss:15000800"
+done = [15000800]
+after = ["millicent.gift"]
+
+[[step]]
+id = "millicent.flower"
+do = "go"
+what.ru = "Воткнуть иглу в цветок на арене"
+what.en = "Use the needle on the flower in the arena"
+at = "grace:150000"
+done = [400324]
+requires = ["millicent.gift", "millicent.malenia"]
+hint.ru = "Цветок остаётся на месте боя. Взамен получишь другую иглу."
+hint.en = "The flower stays where the fight took place. You get a different needle in return."
+
+# --- Ranni ---
+
+[[quest]]
+id = "ranni"
+person = "person:n110600"
+steps = [
+    "ranni.renna", "ranni.serve", "ranni.blaidd", "ranni.iji", "ranni.seluvis", "ranni.return", "ranni.radahn",
+    "ranni.blade", "ranni.offer", "ranni.doll", "ranni.secret", "ranni.shadow", "ranni.ring", "ranni.astel",
+    "ranni.vow", "ranni.farewell", "ranni.sword",
+]
+
+[[step]]
+id = "ranni.renna"
+do = "talk"
+at = "npc:m60_42_36_00:c2050_9000"
+optional = true
+until = "three_sisters"
+done = [1042369407, 1042369410]
+hint.ru = "Приходи ночью, когда уже есть Поток. Не вышло: колокольчик потом продадут Девы-близнецы."
+hint.en = "Come at night once you have Torrent. If you miss it, the Twin Maiden Husks will sell the bell."
+
+[[step]]
+id = "ranni.serve"
+do = "talk"
+at = "npc:m60_34_50_00:c2050_9000"
+needs = "person:n110600"
+done = [1034509410]
+after = ["ranni.renna"]
+hint.ru = "Путь к башням лежит через поместье Кария. Согласись служить; откажешься, спроси ещё раз."
+hint.en = "The way to the towers leads through Caria Manor. Agree to serve; if you refused, ask again."
+
+[[step]]
+id = "ranni.blaidd"
+do = "talk"
+at = "npc:m60_34_50_00:c2010_9000"
+needs = "person:3600"
+optional = true
+done = [1034509205, 1034509417]
+requires = ["ranni.serve"]
+hint.ru = "Его образ внизу башни. Если Радан побеждён раньше службы, Блайда тут нет: хватит двух других."
+hint.en = "His image is at the bottom of the tower. If Radahn fell before you agreed to serve, he is absent and the other two are enough."
+
+[[step]]
+id = "ranni.iji"
+do = "talk"
+at = "npc:m60_34_50_00:c4604_9000"
+needs = "person:3760"
+done = [1034509358]
+requires = ["ranni.serve"]
+hint.ru = "Образ внизу той же башни."
+hint.en = "An image at the bottom of the same tower."
+
+[[step]]
+id = "ranni.seluvis"
+do = "talk"
+at = "npc:m60_34_50_00:c0000_9000"
+needs = "person:3560"
+done = [1034509306]
+requires = ["ranni.serve"]
+hint.ru = "Образ внизу той же башни."
+hint.en = "An image at the bottom of the same tower."
+
+[[step]]
+id = "ranni.return"
+do = "talk"
+at = "npc:m60_34_50_00:c2050_9000"
+needs = "person:n110600"
+done = [1034509416]
+requires = ["ranni.iji", "ranni.seluvis"]
+after = ["ranni.blaidd"]
+hint.ru = "Поднимись наверх ещё раз, потом она уснёт. Зелье от Селувиса ей не давай: рассердится."
+hint.en = "Go back up once more; she then falls asleep. Do not give her Seluvis's potion: it angers her."
+
+[[step]]
+id = "ranni.radahn"
+do = "kill"
+at = "boss:1052380800"
+done = [9130]
+after = ["ranni.return"]
+hint.ru = "Бой открыт, только когда в замке Рыжей Гривы идёт фестиваль. Его начинает разговор с Селленой о Нокроне или приход на плато Альтус."
+hint.en = "The fight is open only during the festival at Redmane Castle. Asking Sellen about Nokron or reaching the Altus Plateau starts it."
+
+[[step]]
+id = "ranni.blade"
+do = "take"
+item = "Fingerslayer Blade"
+at = "lot:12020080:m12_02_00_00:AEG099_631_9000"
+done = [12027080]
+requires = ["ranni.radahn"]
+hint.ru = "Упавшая звезда пробила яму в Замогилье, к югу от Туманного леса: это спуск в Нокрон."
+hint.en = "The fallen star left a pit in Limgrave, south of the Mistwood: that is the way down to Nokron."
+
+[[step]]
+id = "ranni.offer"
+do = "bring"
+item = "Fingerslayer Blade"
+from = "lot:12020080:m12_02_00_00:AEG099_631_9000"
+at = "npc:m60_34_50_00:c2050_9000"
+needs = "person:n110600"
+done = [1034509420, 1034509421]
+requires = ["ranni.return", "ranni.blade"]
+hint.ru = "Взамен даст перевёрнутую статую и откроет соседнюю башню Ренны."
+hint.en = "She gives an inverted statue in return and opens the neighbouring Renna's Rise."
+
+[[step]]
+id = "ranni.doll"
+do = "take"
+item = "Miniature Ranni"
+at = "lot:103940:m12_01_00_00:AEG099_990_9001"
+done = [400394]
+requires = ["ranni.offer"]
+hint.ru = "На верху башни Ренны портал к реке Ансель. Кукла лежит сразу за ним."
+hint.en = "At the top of Renna's Rise a portal leads to the Ainsel River. The doll lies right behind it."
+
+[[step]]
+id = "ranni.secret"
+do = "go"
+what.ru = "Поговорить с куклой у благодати"
+what.en = "Talk to the doll at a grace"
+at = "grace:120104"
+done = [12019257]
+requires = ["ranni.doll"]
+hint.ru = "В меню благодати появится разговор. Повтори несколько раз, пока она не ответит про тень."
+hint.en = "The grace menu gets a talk option. Repeat it until she answers and mentions a shadow."
+
+[[step]]
+id = "ranni.shadow"
+do = "take"
+item = "Discarded Palace Key"
+at = "enemy:m12_01_00_00:c2010_9000"
+done = [12019280, 400159]
+requires = ["ranni.secret"]
+hint.ru = "Тень ждёт за Нокстеллой, на пути к озеру Гнили."
+hint.en = "The shadow waits beyond Nokstella, on the way to the Lake of Rot."
+
+[[step]]
+id = "ranni.ring"
+do = "take"
+item = "Dark Moon Ring"
+at = "lot:14000960:m14_00_00_00:AEG099_630_9006"
+done = [114]
+requires = ["ranni.shadow"]
+hint.ru = "Запертый сундук в Великой библиотеке Академии, у Ренналы. Открывается найденным ключом."
+hint.en = "The locked chest in the Academy's Grand Library, next to Rennala. The key you found opens it."
+
+[[step]]
+id = "ranni.astel"
+do = "kill"
+at = "boss:12040800"
+done = [9108]
+after = ["ranni.shadow"]
+hint.ru = "За озером Гнили, в Великом клуатре, ляг в каменный гроб: он отвезёт к боссу."
+hint.en = "Past the Lake of Rot, in the Grand Cloister, lie down in the stone coffin: it carries you to the boss."
+
+[[step]]
+id = "ranni.vow"
+do = "bring"
+item = "Dark Moon Ring"
+from = "lot:14000960:m14_00_00_00:AEG099_630_9006"
+at = "npc:m60_35_42_00:c2050_9006"
+needs = "person:n110600"
+done = [1035420150]
+requires = ["ranni.ring", "ranni.astel"]
+hint.ru = "За Астелем лифт наверх, к Алтарю лунного света. Ренни под собором, вниз ведёт дыра в полу. Дракона побеждать не нужно."
+hint.en = "Beyond Astel a lift goes up to the Moonlight Altar. Ranni is below the cathedral, down the hole in the floor. The dragon can be skipped."
+
+[[step]]
+id = "ranni.farewell"
+do = "talk"
+at = "npc:m60_35_42_00:c2050_9006"
+needs = "person:n110600"
+done = [1034509406]
+requires = ["ranni.vow"]
+hint.ru = "Поговори сразу после кольца. С этого открыта её концовка."
+hint.en = "Talk to her right after the ring. This unlocks her ending."
+
+[[step]]
+id = "ranni.sword"
+do = "take"
+item = "Dark Moon Greatsword"
+at = "lot:103930:m60_35_42_00:AEG099_990_9000"
+done = [400393]
+requires = ["ranni.farewell"]
+hint.ru = "Меч остаётся на том месте, где она была."
+hint.en = "The sword is left where she was."
+
+# --- Blaidd ---
+
+[[quest]]
+id = "blaidd"
+person = "person:3600"
+steps = [
+    "blaidd.mistwood", "blaidd.darriwil", "blaidd.reward", "ranni.serve", "ranni.blaidd", "ranni.iji",
+    "ranni.seluvis", "ranni.return", "blaidd.siofra", "blaidd.sellen", "blaidd.tell", "blaidd.redmane",
+    "ranni.radahn", "blaidd.after", "blaidd.jail", "ranni.blade", "ranni.offer", "ranni.doll", "ranni.secret",
+    "ranni.shadow", "ranni.ring", "ranni.astel", "blaidd.end",
+]
+
+[[step]]
+id = "blaidd.mistwood"
+do = "talk"
+at = "npc:m60_45_37_00:c2010_9000"
+needs = "person:3600"
+optional = true
+until = "served"
+done = [1045379205]
+hint.ru = "Он воет на руинах. Спроси об этом торговца Кале у Церкви Эллы, получишь жест: щёлкни пальцами под башней."
+hint.en = "He howls on top of the ruins. Ask Merchant Kalé at the Church of Elleh, get a gesture and snap your fingers below."
+
+[[step]]
+id = "blaidd.darriwil"
+do = "kill"
+at = "boss:1044350800"
+optional = true
+done = [1044350800]
+hint.ru = "Узилище можно пройти и до знакомства. Знаешь Блайда: у входа будет его знак призыва."
+hint.en = "The evergaol can be cleared before you meet him. If you know Blaidd, his summon sign is at the entrance."
+
+[[step]]
+id = "blaidd.reward"
+do = "talk"
+at = "npc:m60_44_34_00:c2010_9000"
+needs = "person:3600"
+optional = true
+until = "served"
+done = [1044349255]
+requires = ["blaidd.mistwood", "blaidd.darriwil"]
+hint.ru = "После победы он стоит недалеко от узилища и отдаёт награду."
+hint.en = "After the victory he stands near the evergaol and gives a reward."
+
+[[step]]
+id = "blaidd.siofra"
+do = "talk"
+at = "npc:m12_02_00_00:c2010_9000"
+needs = "person:3600"
+optional = true
+until = "festival"
+done = [12029155, 12029156]
+requires = ["ranni.return"]
+hint.ru = "Он ищет путь в Нокрон у реки Сиофры и пошлёт тебя к Селувису."
+hint.en = "He looks for a way into Nokron by the Siofra River and sends you to Seluvis."
+
+[[step]]
+id = "blaidd.sellen"
+do = "talk"
+at = "npc:m60_44_36_00:c0000_9000"
+needs = "person:3460"
+optional = true
+until = "radahn"
+done = [1044369223]
+after = ["ranni.return", "blaidd.siofra"]
+hint.ru = "Сначала возьми письмо у Селувиса в его башне, потом покажи Селлене. Она расскажет, как открыть Нокрон, и начнётся фестиваль."
+hint.en = "First get a letter from Seluvis in his tower, then show it to Sellen. She explains how to open Nokron and the festival begins."
+
+[[step]]
+id = "blaidd.tell"
+do = "talk"
+at = "npc:m12_02_00_00:c2010_9000"
+needs = "person:3600"
+optional = true
+until = "festival"
+done = [12029157]
+requires = ["blaidd.siofra"]
+after = ["blaidd.sellen"]
+hint.ru = "Перескажи Блайду, что узнал о звёздах."
+hint.en = "Tell Blaidd what you learned about the stars."
+
+[[step]]
+id = "blaidd.redmane"
+do = "talk"
+at = "npc:m60_51_36_00:c2010_9000"
+needs = "person:3600"
+optional = true
+until = "radahn"
+done = [1051369355]
+after = ["ranni.return", "blaidd.tell"]
+hint.ru = "Он во дворе замка, пока идёт фестиваль. Потом его можно призвать в бою с Раданом."
+hint.en = "He is in the castle courtyard during the festival. You can then summon him against Radahn."
+
+[[step]]
+id = "blaidd.after"
+do = "talk"
+at = "npc:m60_52_38_00:c2010_9002"
+needs = "person:3600"
+optional = true
+until = "nokron"
+done = [1052389305, 1052389306]
+requires = ["ranni.radahn"]
+after = ["blaidd.redmane"]
+hint.ru = "Сразу после победы на поле боя. Он тут, только если пришёл на фестиваль."
+hint.en = "Right after the victory, on the battlefield. He is here only if he came to the festival."
+
+[[step]]
+id = "blaidd.jail"
+do = "talk"
+at = "npc:m60_44_35_00:c2010_9000"
+needs = "person:3600"
+optional = true
+until = "astel"
+done = [1044359255, 1044359256]
+requires = ["blaidd.darriwil", "ranni.serve", "ranni.radahn"]
+after = ["blaidd.after"]
+hint.ru = "Его заперли в узилище, где был Дарривил. Спроси о нём Иджи и открой узилище. Не освободишь: конец будет тот же."
+hint.en = "He is locked in the evergaol where Darriwil was. Ask Iji about him and open it. If you leave him there, the end is the same."
+
+[[step]]
+id = "blaidd.end"
+do = "kill"
+at = "enemy:m60_34_50_00:c2010_9001"
+needs = "person:3600"
+hostile_ok = true
+done = [400158]
+done_all = [3603, 3617]
+requires = ["ranni.ring", "ranni.astel"]
+hint.ru = "Он у башни Ренни и уже никого не узнаёт. Меч и доспехи остаются на теле. Бой необязателен для квеста Ренни."
+hint.en = "He is by Ranni's Rise and no longer recognises anyone. His sword and armour stay on the body. Ranni's quest does not need this fight."
+
+# --- Ansbach ---
+
+[[quest]]
+id = "ansbach"
+dlc = true
+person = "person:4400"
+steps = [
+    "ansbach.cross", "ansbach.keep", "ansbach.freyja", "ansbach.scroll", "ansbach.told", "ansbach.rite",
+    "ansbach.letter", "ansbach.deliver", "ansbach.reply", "ansbach.thanks", "ansbach.gold", "ansbach.red",
+    "ansbach.battle", "ansbach.last", "ansbach.consort", "ansbach.gear",
+]
+
+[[step]]
+id = "ansbach.cross"
+do = "talk"
+at = "npc:m61_45_42_00:c0000_9001"
+needs = "person:4400"
+optional = true
+until = "keep"
+done = [2045429206, 2045429227]
+hint.ru = "Он у креста перед главными воротами. Потом сам перейдёт в Пристанище Теней."
+hint.en = "He is by the cross before the main gate. Later he moves to the Shadow Keep by himself."
+
+[[step]]
+id = "ansbach.keep"
+do = "talk"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+until = "battle"
+done = [21019305]
+after = ["ansbach.cross"]
+hint.ru = "Первый этаж Хранилища, комната с книгами."
+hint.en = "The first floor of the storehouse, the room with the books."
+
+[[step]]
+id = "ansbach.freyja"
+do = "talk"
+at = "npc:m21_01_00_00:c0000_9023"
+needs = "person:4420"
+optional = true
+until = "gratitude"
+done = [21019360]
+after = ["ansbach.keep"]
+hint.ru = "Седьмой этаж Хранилища. Сделай это до того, как отдашь свиток, иначе письма не будет."
+hint.en = "The seventh floor of the storehouse. Do it before handing over the scroll, or there will be no letter."
+
+[[step]]
+id = "ansbach.scroll"
+do = "take"
+item = "Secret Rite Scroll"
+at = "lot:21010340:m21_01_00_00:AEG099_990_9031"
+done = [21017340]
+after = ["ansbach.keep"]
+hint.ru = "Четвёртый этаж Хранилища, стол за книжными шкафами."
+hint.en = "The fourth floor of the storehouse, a desk behind the bookcases."
+
+[[step]]
+id = "ansbach.told"
+do = "talk"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+optional = true
+until = "gratitude"
+done = [21019316]
+requires = ["ansbach.freyja"]
+hint.ru = "Расскажи о Фрейе раньше, чем отдашь свиток."
+hint.en = "Tell him about Freyja before you hand over the scroll."
+
+[[step]]
+id = "ansbach.rite"
+do = "bring"
+item = "Secret Rite Scroll"
+from = "lot:21010340:m21_01_00_00:AEG099_990_9031"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+until = "battle"
+done = [21019310]
+requires = ["ansbach.scroll"]
+after = ["ansbach.told"]
+
+[[step]]
+id = "ansbach.letter"
+do = "take"
+item = "Letter for Freyja"
+at = "lot:106200:m21_01_00_00:AEG099_990_9030"
+optional = true
+until = "battle"
+done = [400620, 21019317]
+requires = ["ansbach.told", "ansbach.rite"]
+hint.ru = "Говори с Ансбахом дальше, письмо он отдаст сам."
+hint.en = "Keep talking to Ansbach; he gives you the letter."
+
+[[step]]
+id = "ansbach.deliver"
+do = "bring"
+item = "Letter for Freyja"
+from = "lot:106200:m21_01_00_00:AEG099_990_9030"
+at = "npc:m21_01_00_00:c0000_9023"
+needs = "person:4420"
+optional = true
+until = "battle"
+done = [21019363]
+requires = ["ansbach.letter"]
+hint.ru = "Отдай письмо и поговори ещё раз."
+hint.en = "Hand over the letter and talk to her once more."
+
+[[step]]
+id = "ansbach.reply"
+do = "talk"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+optional = true
+until = "battle"
+done = [21019321]
+requires = ["ansbach.deliver"]
+hint.ru = "Передай ему слова Фрейи."
+hint.en = "Pass on Freyja's words."
+
+[[step]]
+id = "ansbach.thanks"
+do = "talk"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+until = "battle"
+done = [21019314]
+requires = ["ansbach.rite"]
+after = ["ansbach.reply"]
+hint.ru = "Уйди и вернись: он поблагодарит и придёт на помощь позже."
+hint.en = "Leave and come back: he thanks you and will come to help later."
+
+[[step]]
+id = "ansbach.gold"
+do = "go"
+what.ru = "Выбрать золотой знак: помочь Ансбаху"
+what.en = "Pick the golden sign: help Ansbach"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+optional = true
+until = "battle"
+fork = "ansbach"
+done = [7622]
+after = ["ansbach.thanks"]
+hint.ru = "Знаки в его комнате появляются не всегда: нужны победа над Мессмером и разговоры с Ледой. Без них квест тоже идёт дальше."
+hint.en = "The signs in his room do not always appear: they need Messmer beaten and Leda's talks. The quest goes on without them too."
+
+[[step]]
+id = "ansbach.red"
+do = "go"
+what.ru = "Выбрать красный знак: помочь его врагу"
+what.en = "Pick the red sign: help his enemy"
+at = "npc:m21_01_00_00:c0000_9022"
+needs = "person:4400"
+optional = true
+until = "battle"
+fork = "ansbach"
+ends = true
+done = [7621]
+after = ["ansbach.thanks"]
+hint.ru = "Квест Ансбаха на этом кончится."
+hint.en = "Ansbach's quest ends here."
+
+[[step]]
+id = "ansbach.battle"
+do = "kill"
+at = "boss:20010850"
+needs = "person:4400"
+done = [7625]
+after = ["ansbach.thanks", "ansbach.gold"]
+hint.ru = "Перед боем призови Ансбаха золотым знаком, тогда он поговорит с тобой после."
+hint.en = "Summon Ansbach with the golden sign before the fight, then he will talk to you afterwards."
+
+[[step]]
+id = "ansbach.last"
+do = "talk"
+at = "npc:m20_01_00_00:c0000_9004"
+needs = "person:4400"
+optional = true
+until = "consort"
+done = [20019211]
+requires = ["ansbach.battle"]
+hint.ru = "Он ждёт дальше по лестнице, если ты призвал его в прошлом бою."
+hint.en = "He waits further up the stairs if you summoned him in the previous fight."
+
+[[step]]
+id = "ansbach.consort"
+do = "kill"
+at = "boss:20010800"
+done = [20010800]
+after = ["ansbach.battle", "ansbach.last"]
+hint.ru = "У входа будет знак Ансбаха, его можно призвать."
+hint.en = "Ansbach's sign is at the entrance and you can summon him."
+
+[[step]]
+id = "ansbach.gear"
+do = "take"
+item = "Obsidian Lamina"
+at = "lot:106220:m20_01_00_00:AEG099_990_9005"
+done = [400624]
+requires = ["ansbach.consort"]
+after = ["ansbach.battle"]
+hint.ru = "Его вещи остаются там, где он ждал перед боем."
+hint.en = "His belongings are left where he waited before the fight."
+
+[event.forge]
+flags = [110]
+ru = "сожжение Древа Эрд"
+en = "burning the Erdtree"
+
+[event.maliketh]
+flags = [300, 9116]
+ru = "победа над Маликетом"
+en = "beating Maliketh"
+
+[event.godrick]
+flags = [9101]
+ru = "победа над Годриком"
+en = "beating Godrick"
+
+[event.rogier]
+flags = [3908, 3909, 3903]
+ru = "сон Рожера: он засыпает, когда сожжено Древо или Ренни получила клинок"
+en = "Rogier falling asleep once the Erdtree burns or Ranni gets the blade"
+
+[event.vassal]
+flags = [1034509410, 1034509431]
+ru = "служба Ренни"
+en = "entering Ranni's service"
+
+# --- Fia and D ---
+
+[[quest]]
+id = "fia"
+person = "person:4120"
+steps = [
+    "fia.hug", "fia.dagger", "fia.give", "fia.body", "fia.armor", "fia.brother", "fia.champions", "fia.talk",
+    "fia.mark", "fia.secret", "fia.dragon", "fia.rune", "fia.sword",
+]
+
+[[step]]
+id = "fia.hug"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9017"
+needs = "person:4120"
+optional = true
+until = "forge"
+done = [11109005, 11109006]
+hint.ru = "Она в спальне Крепости. Пока при тебе её благословение, здоровья чуть меньше: используй предмет, и это пройдёт."
+hint.en = "She is in the bedchamber of the Hold. While you carry her blessing your health is slightly lower; use the item to end that."
+
+[[step]]
+id = "fia.dagger"
+do = "take"
+item = "Weathered Dagger"
+at = "lot:103310:m11_10_00_00:c0000_9017"
+needs = "person:4120"
+optional = true
+until = "forge"
+done = [400331]
+hint.ru = "Даст кинжал при объятиях, когда доберёшься до плато Альтус или победишь Радана."
+hint.en = "She hands over a dagger while holding you, once you have reached the Altus Plateau or beaten Radahn."
+
+[[step]]
+id = "fia.give"
+do = "bring"
+item = "Weathered Dagger"
+from = "lot:103310:m11_10_00_00:c0000_9017"
+at = "npc:m11_10_00_00:c0000_9015"
+needs = "person:4040"
+optional = true
+until = "forge"
+done = [11109625]
+requires = ["fia.dagger"]
+hint.ru = "Это его кинжал. Отдашь, и Ди погибнет, так что сначала купи у него молитвы."
+hint.en = "The dagger is his. Handing it over leads to his death, so buy his incantations first."
+
+[[step]]
+id = "fia.body"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9018"
+needs = "person:4120"
+optional = true
+until = "forge"
+done = [11109015]
+requires = ["fia.give"]
+hint.ru = "Перезайди в Крепость: за кузнецом открылась новая комната."
+hint.en = "Reload the Hold: a new room is open past the blacksmith."
+
+[[step]]
+id = "fia.armor"
+do = "take"
+item = "Twinned Armor"
+at = "lot:113400:m11_10_00_00:c0000_9016"
+optional = true
+done = [400349]
+hint.ru = "Доспех лежит на теле Ди в комнате за кузнецом. Там он и после сожжения Древа."
+hint.en = "The armor is on D's body in the room past the blacksmith, even after the Erdtree burns."
+
+[[step]]
+id = "fia.brother"
+do = "bring"
+item = "Twinned Armor"
+from = "lot:113400:m11_10_00_00:c0000_9016"
+at = "npc:m12_02_00_00:c0000_9027"
+needs = "person:4060"
+optional = true
+done = [12029016]
+requires = ["fia.armor"]
+hint.ru = "Брат Ди сидит в Нокроне перед ареной горгулий. Отдавать стоит, только если Ди погиб не от твоей руки: иначе брат нападёт."
+hint.en = "D's brother sits in Nokron before the gargoyles' arena. Give it only if you did not kill D yourself, or he will attack."
+
+[[step]]
+id = "fia.champions"
+do = "kill"
+at = "boss:12030800"
+done = [12030800]
+after = ["fia.give"]
+hint.ru = "В Глубины Корней ведёт гроб за горгульями Нокрона или тайный ход под столицей. Сможешь прийти, даже если прежние шаги упущены."
+hint.en = "Deeproot Depths is reached by the coffin past Nokron's gargoyles or a hidden way under the capital. This works even if the earlier steps were missed."
+
+[[step]]
+id = "fia.talk"
+do = "talk"
+at = "npc:m12_03_00_00:c0000_9010"
+needs = "person:4120"
+done = [12039157]
+requires = ["fia.champions"]
+hint.ru = "Она в глубине арены. Попроси обнять тебя, а не убивай."
+hint.en = "She is at the far end of the arena. Ask to be held; do not kill her."
+
+[[step]]
+id = "fia.mark"
+do = "take"
+item = "Cursemark of Death"
+at = "lot:34110500:m34_11_00_00:AEG099_990_9001"
+done = [34117500]
+hint.ru = "Лежит на верху Божественной башни Лиурнии. Путь открывает перевёрнутая статуя Ренни: поставь её в Карианском кабинете."
+hint.en = "It lies at the top of the Divine Tower of Liurnia. Ranni's inverted statue opens the way: place it in the Carian Study Hall."
+
+[[step]]
+id = "fia.secret"
+do = "bring"
+item = "Cursemark of Death"
+from = "lot:34110500:m34_11_00_00:AEG099_990_9001"
+at = "npc:m12_03_00_00:c0000_9010"
+needs = "person:4120"
+done = [12039158, 12039161]
+requires = ["fia.talk", "fia.mark"]
+hint.ru = "Обнимись и выбери разговор по секрету."
+hint.en = "Let her hold you and pick the secret talk."
+
+[[step]]
+id = "fia.dragon"
+do = "kill"
+at = "boss:12030850"
+done = [12030850]
+requires = ["fia.secret"]
+hint.ru = "Перезайди и коснись спящей Фии: бой идёт в её сне."
+hint.en = "Reload and touch the sleeping Fia: the fight takes place in her dream."
+
+[[step]]
+id = "fia.rune"
+do = "take"
+item = "Mending Rune of the Death-Prince"
+at = "lot:4910:m12_03_00_00:AEG099_090_9000"
+done = [9502]
+requires = ["fia.dragon"]
+hint.ru = "Лежит рядом с Фией. Открывает ещё одну концовку."
+hint.en = "It lies by Fia. It unlocks another ending."
+
+[[step]]
+id = "fia.sword"
+do = "take"
+item = "Inseparable Sword"
+at = "lot:113420:m12_03_00_00:c0000_9016"
+optional = true
+done = [400348]
+requires = ["fia.brother", "fia.rune"]
+hint.ru = "Если отдать доспех брату Ди, он придёт сюда. Поговори с ним и перезайди."
+hint.en = "If you gave the armor to D's brother, he comes here. Talk to him and reload."
+
+# --- Rogier ---
+
+[[quest]]
+id = "rogier"
+person = "person:3900"
+steps = [
+    "rogier.castle", "rogier.blood", "rogier.hold", "rogier.face", "rogier.clue", "rogier.print",
+    "rogier.give", "rogier.search", "rogier.ranni", "rogier.report", "ranni.serve", "rogier.farewell",
+    "rogier.gear",
+]
+
+[[step]]
+id = "rogier.castle"
+do = "talk"
+at = "npc:m10_00_00_00:c0000_9026"
+needs = "person:3900"
+optional = true
+until = "godrick"
+done = [10009617]
+hint.ru = "Сидит в часовне замка."
+hint.en = "He sits in the castle chapel."
+
+[[step]]
+id = "rogier.blood"
+do = "go"
+what.ru = "Осмотреть пятно крови у лица"
+what.en = "Look at the bloodstain by the face"
+at = "lot:10000940:m10_00_00_00:AEG099_610_9094"
+optional = true
+done = [10009610]
+hint.ru = "Лицо в самом низу замка, за древесным духом. Коснись пятна крови перед ним. Нет пятна: сначала поговори с Рожером."
+hint.en = "The face is at the very bottom of the castle, past the tree spirit. Touch the bloodstain in front of it. If there is none, talk to Rogier first."
+
+[[step]]
+id = "rogier.hold"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9022"
+needs = "person:3900"
+until = "rogier"
+done = [11109505]
+after = ["rogier.castle"]
+hint.ru = "После победы над Годриком он на балконе Крепости."
+hint.en = "After Godrick falls he is on the balcony of the Hold."
+
+[[step]]
+id = "rogier.face"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9022"
+needs = "person:3900"
+optional = true
+until = "vassal"
+done = [11109521]
+requires = ["rogier.blood", "rogier.hold"]
+hint.ru = "Спроси о теле под замком: этот вопрос появится, если видеть пятно крови."
+hint.en = "Ask about the body under the castle; the question appears once you have seen the bloodstain."
+
+[[step]]
+id = "rogier.clue"
+do = "take"
+item = "Knifeprint Clue"
+at = "lot:103340:m11_10_00_00:c0000_9017"
+needs = "person:4120"
+optional = true
+until = "forge"
+done = [400334]
+requires = ["rogier.face"]
+hint.ru = "Обнимись с Фией и спроси её о той же ночи. Без карты можно обойтись."
+hint.en = "Let Fia hold you and ask about the same night. You can do without the map."
+
+[[step]]
+id = "rogier.print"
+do = "take"
+item = "Black Knifeprint"
+at = "boss:30050850"
+optional = true
+done = [30050850]
+after = ["rogier.clue"]
+hint.ru = "Катакомбы Чёрных ножей в Лиурнии. Убийца прячется за ложной стеной."
+hint.en = "Black Knife Catacombs in Liurnia. The assassin hides behind a fake wall."
+
+[[step]]
+id = "rogier.give"
+do = "bring"
+item = "Black Knifeprint"
+from = "boss:30050850"
+at = "npc:m11_10_00_00:c0000_9022"
+needs = "person:3900"
+optional = true
+until = "vassal"
+done = [11109517, 11109527]
+requires = ["rogier.face", "rogier.print"]
+hint.ru = "Отдай ему след ножа."
+hint.en = "Give him the knifeprint."
+
+[[step]]
+id = "rogier.search"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9022"
+needs = "person:3900"
+optional = true
+until = "vassal"
+done = [11109507]
+requires = ["rogier.give"]
+hint.ru = "Перезайди: он разберёт след и назовёт имя."
+hint.en = "Reload: he will have studied the print and will name someone."
+
+[[step]]
+id = "rogier.ranni"
+do = "talk"
+at = "npc:m60_34_50_00:c2050_9000"
+needs = "person:n110600"
+optional = true
+done = [1034509409]
+requires = ["rogier.search"]
+hint.ru = "Спроси её о следе. Она прогонит, так и надо."
+hint.en = "Ask her about the print. She will send you away, as she should."
+
+[[step]]
+id = "rogier.report"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9022"
+needs = "person:3900"
+optional = true
+until = "vassal"
+done = [11109518]
+requires = ["rogier.ranni"]
+hint.ru = "Расскажи, как прошло. Если уже служишь Ренни, шаг не нужен."
+hint.en = "Tell him how it went. Not needed if you already serve Ranni."
+
+[[step]]
+id = "rogier.farewell"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9022"
+needs = "person:3900"
+until = "rogier"
+done = [11109532]
+requires = ["ranni.serve"]
+after = ["rogier.hold", "rogier.search", "rogier.report"]
+hint.ru = "Поговори с ним, когда уже служишь Ренни."
+hint.en = "Talk to him once you serve Ranni."
+
+[[step]]
+id = "rogier.gear"
+do = "take"
+item = "Rogier's Bell Bearing"
+at = "lot:103590:m11_10_00_00:AEG099_990_9001"
+done = [400359]
+after = ["rogier.farewell"]
+hint.ru = "Дважды перезайди в Крепость: на балконе останутся его вещи и письмо."
+hint.en = "Reload the Hold twice: his belongings and a letter are left on the balcony."
+
+# --- Goldmask and Corhyn ---
+
+[[quest]]
+id = "goldmask"
+person = "person:n111200"
+steps = [
+    "goldmask.hold", "goldmask.find", "goldmask.corhyn", "goldmask.bridge", "goldmask.book", "goldmask.law",
+    "goldmask.tell", "goldmask.both", "goldmask.peak", "goldmask.doubt", "goldmask.last", "goldmask.rune",
+]
+
+[[step]]
+id = "goldmask.hold"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9023"
+needs = "person:4200"
+optional = true
+until = "forge"
+done = [11109859]
+hint.ru = "Доберись до плато Альтус и поговори с ним: он уйдёт искать Маску."
+hint.en = "Reach the Altus Plateau and talk to him: he leaves to look for Goldmask."
+
+[[step]]
+id = "goldmask.find"
+do = "talk"
+at = "npc:m60_40_54_00:c3666_9000"
+needs = "person:n111200"
+done = [1040549255]
+hint.ru = "Стоит на обрыве сломанного моста и молчит."
+hint.en = "He stands at the edge of a broken bridge and says nothing."
+
+[[step]]
+id = "goldmask.corhyn"
+do = "talk"
+at = "npc:m60_40_52_00:c0000_9001"
+needs = "person:4200"
+until = "forge"
+done = [1040529259]
+requires = ["goldmask.find"]
+after = ["goldmask.hold"]
+hint.ru = "Скажи ему, где Маска."
+hint.en = "Tell him where Goldmask is."
+
+[[step]]
+id = "goldmask.bridge"
+do = "talk"
+at = "npc:m60_40_54_00:c0000_9001"
+needs = "person:4200"
+until = "forge"
+done = [1040549205]
+requires = ["goldmask.corhyn"]
+hint.ru = "Теперь он рядом с Маской. Поговори до конца, и оба уйдут в столицу."
+hint.en = "He is now beside Goldmask. Talk to the end and both leave for the capital."
+
+[[step]]
+id = "goldmask.book"
+do = "take"
+item = "Golden Order Principia"
+at = "lot:11000910:m11_00_00_00:AEG099_990_9001"
+optional = true
+done = [11007910]
+hint.ru = "Отдай книгу Корину или Мириэлю и купи «Закон регрессии». Ему нужно 37 интеллекта, на время хватит вещей и перерождения."
+hint.en = "Give the book to Corhyn or Miriel and buy Law of Regression. It needs 37 Intelligence; gear or a respec will do for a while."
+
+[[step]]
+id = "goldmask.law"
+do = "go"
+what.ru = "Прочесть «Закон регрессии» перед статуей"
+what.en = "Cast Law of Regression before the statue"
+at = "invasion:11000180"
+until = "maliketh"
+done = [11009556]
+after = ["goldmask.book"]
+hint.ru = "Место у большой статуи к западу от Святилища Древа Эрд, вниз на лифте. Встань у надписи на полу."
+hint.en = "At the great statue west of the Erdtree Sanctuary, down the lift. Stand by the message on the floor."
+
+[[step]]
+id = "goldmask.tell"
+do = "talk"
+at = "npc:m11_00_00_00:c3666_9000"
+until = "forge"
+done = [11009555]
+requires = ["goldmask.bridge", "goldmask.law"]
+hint.ru = "Скажи ему разгадку. Он на обрыве у колизея, если Корин был с ним на мосту."
+hint.en = "Tell him the answer. He is on the cliff by the colosseum, if Corhyn joined him on the bridge."
+
+[[step]]
+id = "goldmask.both"
+do = "talk"
+at = "npc:m11_00_00_00:c0000_9025"
+needs = "person:4200"
+optional = true
+until = "maliketh"
+done = [11009457, 11009458, 11009459, 11009460]
+requires = ["goldmask.tell"]
+hint.ru = "Поговори с Корином там же, до конца."
+hint.en = "Talk to Corhyn in the same place, to the end."
+
+[[step]]
+id = "goldmask.peak"
+do = "talk"
+at = "npc:m60_51_56_00:c3666_9000"
+optional = true
+done = [1051569455]
+requires = ["goldmask.tell"]
+after = ["goldmask.both"]
+hint.ru = "Оба теперь на мосту в горах, южнее Руин звездочётов."
+hint.en = "Both are now on a mountain bridge south of Stargazers' Ruins."
+
+[[step]]
+id = "goldmask.doubt"
+do = "talk"
+at = "npc:m60_51_56_00:c0000_9002"
+needs = "person:4200"
+optional = true
+until = "maliketh"
+done = [1051569357, 1051569359, 1051569361]
+requires = ["goldmask.tell"]
+hint.ru = "Выслушай его сомнения. Если предложить зелье забытья, он останется здесь, а не вернётся в столицу."
+hint.en = "Hear out his doubts. If you offer the Tonic of Forgetfulness, he stays here instead of returning to the capital."
+
+[[step]]
+id = "goldmask.last"
+do = "talk"
+at = "npc:m11_05_00_00:c0000_9030"
+needs = "person:4200"
+optional = true
+done = [11059207]
+requires = ["goldmask.tell"]
+after = ["goldmask.doubt"]
+hint.ru = "У огромного копья в Пепельной столице. После разговора перезайди: останутся его вещи."
+hint.en = "By the giant spear in the Ashen Capital. Talk, then reload: his belongings are left behind."
+
+[[step]]
+id = "goldmask.rune"
+do = "take"
+item = "Mending Rune of Perfect Order"
+at = "lot:4900:m11_05_00_00:AEG099_090_9000"
+done = [9500]
+requires = ["goldmask.tell"]
+after = ["goldmask.peak"]
+hint.ru = "После победы над Маликетом: внизу у колизея Пепельной столицы. Открывает ещё одну концовку."
+hint.en = "After Maliketh: at the bottom by the colosseum of the Ashen Capital. It unlocks another ending."
+
+# --- Dung Eater ---
+
+[[quest]]
+id = "dungeater"
+person = "person:4240"
+steps = [
+    "dungeater.curse", "dungeater.hold", "dungeater.free", "dungeater.boggart", "dungeater.moat",
+    "dungeater.return", "dungeater.feed", "dungeater.potion",
+]
+
+[[step]]
+id = "dungeater.curse"
+do = "take"
+item = "Seedbed Curse"
+at = "lot:11000850:m11_00_00_00:AEG099_990_9004"
+done = [11007850, 11007340, 15007750, 15007840, 16007700, 400308]
+hint.ru = "Чтобы он заговорил, хватит любого проклятия. Это лежит в столице."
+hint.en = "Any one curse is enough to make him talk. This one is in the capital."
+
+[[step]]
+id = "dungeater.hold"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9019"
+needs = "person:4240"
+done = [11109957, 400380]
+requires = ["dungeater.curse"]
+hint.ru = "Дальняя комната Крепости открывается, когда дойдёшь до плато Альтус. Он даст ключ от своей камеры."
+hint.en = "The far room of the Hold opens once you reach the Altus Plateau. He gives the key to his cell."
+
+[[step]]
+id = "dungeater.free"
+do = "talk"
+at = "npc:m35_00_00_00:c0000_9003"
+needs = "person:4240"
+done = [35009306]
+requires = ["dungeater.hold"]
+hint.ru = "Камера в канализации под столицей. Вели ему выйти."
+hint.en = "The cell is in the sewers under the capital. Tell him to leave it."
+
+[[step]]
+id = "dungeater.boggart"
+do = "take"
+item = "Seedbed Curse"
+at = "lot:113010:m60_44_52_00:AEG099_990_9000"
+optional = true
+done = [400308]
+requires = ["dungeater.free"]
+hint.ru = "Если ты дружишь с Боггартом, он будет во рву и предупредит. После разговора перезайди."
+hint.en = "If you befriended Boggart, he is in the moat and warns you. Talk, then reload."
+
+[[step]]
+id = "dungeater.moat"
+do = "kill"
+at = "invasion:1045520180"
+done = [1045520180]
+requires = ["dungeater.free"]
+hint.ru = "Нападёт во рву у внешней стены столицы."
+hint.en = "He invades in the moat by the capital's outer wall."
+
+[[step]]
+id = "dungeater.return"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9019"
+needs = "person:4240"
+done = [11109959]
+requires = ["dungeater.moat"]
+hint.ru = "Он снова в Крепости и просит о последнем."
+hint.en = "He is back in the Hold with a last request."
+
+[[step]]
+id = "dungeater.feed"
+do = "bring"
+item = "Seedbed Curse"
+from = "lot:15000750:m15_00_00_00:AEG099_620_9075"
+at = "npc:m35_00_00_00:c0000_9002"
+needs = "person:4240"
+ends = true
+fork = "dungeater"
+done = [35009323]
+requires = ["dungeater.return"]
+hint.ru = "Нужно пять проклятий. Всего их шесть: два в столице, два в Эльфаэле, по одному в Вулкановом поместье и у Боггарта. Одно из столичных пропадёт после Маликета."
+hint.en = "He needs five curses. Two are in the capital, two in Elphael, one in Volcano Manor and one with Boggart. One of the capital's two is gone after Maliketh."
+
+[[step]]
+id = "dungeater.potion"
+do = "bring"
+item = "Seluvis's Potion"
+from = "lot:101400:m60_34_50_00:c0000_9001"
+at = "npc:m35_00_00_00:c0000_9002"
+needs = "person:4240"
+optional = true
+ends = true
+fork = "dungeater"
+done = [35009326]
+requires = ["dungeater.return"]
+hint.ru = "Другой конец: он станет куклой Селувиса, и руну он уже не даст."
+hint.en = "The other end: he becomes Seluvis's puppet and gives no rune."
+
+# --- Nepheli Loux ---
+
+[[quest]]
+id = "nepheli"
+person = "person:4220"
+steps = [
+    "nepheli.castle", "nepheli.hold", "nepheli.village", "nepheli.omenkiller", "nepheli.grief",
+    "nepheli.king", "nepheli.ash", "nepheli.potion", "nepheli.morgott", "nepheli.throne", "nepheli.gostoc",
+]
+
+[[step]]
+id = "nepheli.castle"
+do = "talk"
+at = "npc:m10_00_00_00:c0000_9035"
+needs = "person:4220"
+optional = true
+until = "godrick"
+done = [10009705, 10009706]
+hint.ru = "Маленькая комната на пути вниз от лифта. Поговори, и она поможет против Годрика."
+hint.en = "A small room on the way down from the lift. Talk to her and she will help against Godrick."
+
+[[step]]
+id = "nepheli.hold"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9028"
+needs = "person:4220"
+until = "forge"
+done = [11109909]
+after = ["nepheli.castle"]
+hint.ru = "После Годрика она у кабинета Гидеона. Поговори до конца."
+hint.en = "After Godrick she is by Gideon's study. Talk to the end."
+
+[[step]]
+id = "nepheli.village"
+do = "talk"
+at = "npc:m60_34_42_00:c0000_9010"
+needs = "person:4220"
+until = "forge"
+done = [1034429205]
+requires = ["nepheli.hold"]
+hint.ru = "Под мостом в деревне Альбинавров."
+hint.en = "Under the bridge in the Village of the Albinaurics."
+
+[[step]]
+id = "nepheli.omenkiller"
+do = "kill"
+at = "boss:1035420800"
+done = [1035420800]
+after = ["nepheli.village"]
+hint.ru = "Он на том же холме, выше по мосту."
+hint.en = "He is on the same hill, further up the bridge."
+
+[[step]]
+id = "nepheli.grief"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9029"
+needs = "person:4220"
+until = "maliketh"
+done = [11109916, 11109923]
+requires = ["nepheli.village"]
+after = ["nepheli.omenkiller"]
+hint.ru = "Она внизу у лестницы, недалеко от кузнеца. Потом спроси о ней Гидеона и вернись."
+hint.en = "She is at the foot of the stairs near the blacksmith. Then ask Gideon about her and come back."
+
+[[step]]
+id = "nepheli.king"
+do = "take"
+item = "The Stormhawk King"
+at = "lot:10010010:m10_01_00_00:AEG099_990_9001"
+done = [10017010]
+hint.ru = "На крыше у Часовни ожидания, где начиналась игра. Туда ведёт портал в Четырёх колокольнях."
+hint.en = "On the roof by the Chapel of Anticipation, where the game began. A portal at the Four Belfries leads there."
+
+[[step]]
+id = "nepheli.ash"
+do = "bring"
+item = "The Stormhawk King"
+from = "lot:10010010:m10_01_00_00:AEG099_990_9001"
+at = "npc:m11_10_00_00:c0000_9029"
+needs = "person:4220"
+fork = "nepheli"
+until = "maliketh"
+done = [11109921]
+requires = ["nepheli.grief", "nepheli.king"]
+hint.ru = "Отдай ей пепел, а не зелье Селувиса."
+hint.en = "Give her the ashes, not Seluvis's potion."
+
+[[step]]
+id = "nepheli.potion"
+do = "bring"
+item = "Seluvis's Potion"
+from = "lot:101400:m60_34_50_00:c0000_9001"
+at = "npc:m11_10_00_00:c0000_9029"
+needs = "person:4220"
+optional = true
+ends = true
+fork = "nepheli"
+until = "maliketh"
+done = [11109919]
+requires = ["nepheli.grief"]
+hint.ru = "Другой конец: она станет куклой Селувиса."
+hint.en = "The other end: she becomes Seluvis's puppet."
+
+[[step]]
+id = "nepheli.morgott"
+do = "kill"
+at = "boss:11000800"
+done = [9104, 11000800]
+after = ["nepheli.ash"]
+hint.ru = "Без этого она не вернётся в замок."
+hint.en = "She does not return to the castle without this."
+
+[[step]]
+id = "nepheli.throne"
+do = "talk"
+at = "npc:m10_00_00_00:c0000_9036"
+needs = "person:4220"
+done = [10009715, 10009716, 10009717]
+requires = ["nepheli.ash", "nepheli.morgott"]
+hint.ru = "Тронный зал за ареной Годрика. Появится не сразу: пару раз перезайди в замок. Даст драконий камень."
+hint.en = "The throne room past Godrick's arena. She does not show up at once: reload the castle a couple of times. She gives a dragon smithing stone."
+
+[[step]]
+id = "nepheli.gostoc"
+do = "talk"
+at = "npc:m10_00_00_00:c3665_9007"
+needs = "person:3260"
+optional = true
+done = [10009516, 10009517]
+requires = ["nepheli.throne"]
+hint.ru = "Он в глубине того же зала и продаёт ещё один драконий камень."
+hint.en = "He is at the back of the same hall and sells another dragon smithing stone."
+
+# --- Kenneth Haight ---
+
+[[quest]]
+id = "kenneth"
+person = "person:3580"
+steps = [
+    "kenneth.ask", "kenneth.fort", "kenneth.pledge", "kenneth.wait", "kenneth.throne",
+]
+
+[[step]]
+id = "kenneth.ask"
+do = "talk"
+at = "npc:m60_45_38_00:c0000_9000"
+needs = "person:3580"
+done = [1045389205]
+hint.ru = "Кричит с крыши развалин. Согласись помочь."
+hint.en = "He shouts from the top of a ruin. Agree to help."
+
+[[step]]
+id = "kenneth.fort"
+do = "go"
+what.ru = "Освободить форт Хейт"
+what.en = "Clear Fort Haight"
+at = "place:61463600"
+done = [1046360705]
+after = ["kenneth.ask"]
+hint.ru = "Убей рыцаря наверху форта."
+hint.en = "Kill the knight at the top of the fort."
+
+[[step]]
+id = "kenneth.pledge"
+do = "talk"
+at = "npc:m60_45_38_00:c0000_9000"
+needs = "person:3580"
+done = [1045389222]
+requires = ["kenneth.fort"]
+hint.ru = "Вернись за наградой. На предложение службы отвечай как хочешь."
+hint.en = "Go back for the reward. Answer the offer of service as you like."
+
+[[step]]
+id = "kenneth.wait"
+do = "talk"
+at = "npc:m60_46_36_00:c0000_9000"
+needs = "person:3580"
+done = [1046369205]
+requires = ["kenneth.pledge"]
+hint.ru = "Он перебрался в форт. Говори до конца."
+hint.en = "He has moved to the fort. Talk to the end."
+
+[[step]]
+id = "kenneth.throne"
+do = "talk"
+at = "npc:m10_00_00_00:c0000_9030"
+needs = "person:3580"
+done = [10009755, 10009756]
+requires = ["kenneth.wait"]
+hint.ru = "Придёт в тронный зал, когда там появится Нефели Лукс. Без её истории его квест не закончить."
+hint.en = "He comes to the throne room once Nepheli Loux is there. His quest cannot end without her story."
+
+[event.liurnia]
+flags = [3062]
+ru = "отдых у благодати в Лиурнии"
+en = "resting at a grace in Liurnia"
+
+[event.rykard]
+flags = [9122]
+ru = "победа над Рикардом"
+en = "beating Rykard"
+
+[event.festival_on]
+flags = [9410]
+ru = "начало фестиваля Радана"
+en = "the start of the Radahn Festival"
+
+[event.gelmir]
+flags = [1035539204]
+ru = "встреча с Александром на вулкане Гельмир"
+en = "meeting Alexander on Mt. Gelmir"
+
+# --- Gideon and Ensha ---
+
+[[quest]]
+id = "gideon"
+person = "person:n132400"
+steps = [
+    "gideon.enia", "gideon.join", "gideon.ensha", "gideon.sorry", "gideon.tree", "gideon.malenia",
+    "gideon.palace", "gideon.mohg", "gideon.fight",
+]
+
+[[step]]
+id = "gideon.enia"
+do = "talk"
+at = "npc:m11_10_00_00:c2170_9000"
+until = "maliketh"
+done = [11109358]
+hint.ru = "Комната Двух пальцев откроется, когда получишь первую великую руну."
+hint.en = "The Two Fingers' chamber opens once you hold your first Great Rune."
+
+[[step]]
+id = "gideon.join"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+until = "maliketh"
+done = [11109662]
+requires = ["gideon.enia"]
+hint.ru = "Он признает тебя своим и начнёт рассказывать о полубогах."
+hint.en = "He accepts you as a member and starts talking about the demigods."
+
+[[step]]
+id = "gideon.ensha"
+do = "kill"
+at = "invasion:11100766"
+optional = true
+until = "forge"
+done = [11109656]
+hint.ru = "Нападёт прямо в Крепости, когда найдёшь любую половину медальона Святого Древа. Раньше сожжения Древа Эрд."
+hint.en = "He attacks right in the Hold once you find either half of the Haligtree medallion, before the Erdtree burns."
+
+[[step]]
+id = "gideon.sorry"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+optional = true
+until = "maliketh"
+done = [11109680, 11109682, 11109685]
+requires = ["gideon.ensha"]
+hint.ru = "Спроси об Энше: Гидеон извинится и расскажет, где искать вторую половину."
+hint.en = "Ask about Ensha: Gideon apologizes and tells you where to look for the other half."
+
+[[step]]
+id = "gideon.tree"
+do = "take"
+item = "Black Flame's Protection"
+at = "lot:102820:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+optional = true
+until = "maliketh"
+done = [400282]
+requires = ["gideon.join"]
+hint.ru = "Награда за рассказ о Святом Древе Микеллы: сначала отдохни там у благодати. После Маликета эту молитву продают Девы-близнецы."
+hint.en = "A reward for telling him about Miquella's Haligtree: rest at a grace there first. After Maliketh the Twin Maiden Husks sell this incantation."
+
+[[step]]
+id = "gideon.malenia"
+do = "take"
+item = "Lord's Divine Fortification"
+at = "lot:102830:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+optional = true
+until = "maliketh"
+done = [400283]
+requires = ["gideon.join"]
+hint.ru = "Награда за рассказ о победе над Маленией. После Маликета эту молитву продают Девы-близнецы."
+hint.en = "A reward for telling him you beat Malenia. After Maliketh the Twin Maiden Husks sell this incantation."
+
+[[step]]
+id = "gideon.palace"
+do = "take"
+item = "Fevor's Cookbook [3]"
+at = "lot:102840:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+optional = true
+until = "maliketh"
+done = [68210]
+requires = ["gideon.join"]
+hint.ru = "Награда за рассказ о дворце Могвин: сначала отдохни там у благодати."
+hint.en = "A reward for telling him about Mohgwyn Palace: rest at a grace there first."
+
+[[step]]
+id = "gideon.mohg"
+do = "take"
+item = "Law of Causality"
+at = "lot:102850:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+optional = true
+until = "maliketh"
+done = [400285]
+requires = ["gideon.join"]
+hint.ru = "Награда за рассказ о победе над Могом, Повелителем Крови. После Маликета эту молитву продают Девы-близнецы."
+hint.en = "A reward for telling him you beat Mohg, Lord of Blood. After Maliketh the Twin Maiden Husks sell this incantation."
+
+[[step]]
+id = "gideon.fight"
+do = "kill"
+at = "boss:11050850"
+done = [11050850]
+after = ["gideon.join"]
+hint.ru = "Ждёт в Пепельной столице после Маликета. Мимо него к Древу не пройти."
+hint.en = "He waits in the Ashen Capital after Maliketh. There is no way to the Erdtree around him."
+
+# --- Roderika and Hewg ---
+
+[[quest]]
+id = "roderika"
+person = "person:n132001"
+steps = [
+    "roderika.shack", "roderika.memento", "roderika.give", "roderika.hold", "roderika.hewg", "roderika.tell",
+    "roderika.watch", "roderika.tuner", "roderika.burned", "roderika.stay", "roderika.upset",
+    "roderika.masterpiece", "roderika.forgot",
+]
+
+[[step]]
+id = "roderika.shack"
+do = "talk"
+at = "npc:m60_41_38_00:c0000_9000"
+needs = "person:n132001"
+optional = true
+until = "liurnia"
+done = [1041389406]
+hint.ru = "Хижина у дороги к замку. Говори, пока не отдаст пепел медузы."
+hint.en = "The shack by the road to the castle. Talk until she gives you the jellyfish ashes."
+
+[[step]]
+id = "roderika.memento"
+do = "take"
+item = "Chrysalids' Memento"
+at = "lot:10000450:m10_00_00_00:AEG099_990_9001"
+optional = true
+done = [10007450]
+hint.ru = "Лежит в замке на груде тел, в комнате у большого зала."
+hint.en = "It lies on a pile of bodies in the castle, in a room by the great hall."
+
+[[step]]
+id = "roderika.give"
+do = "bring"
+item = "Chrysalids' Memento"
+from = "lot:10000450:m10_00_00_00:AEG099_990_9001"
+at = "npc:m60_41_38_00:c0000_9000"
+needs = "person:n132001"
+optional = true
+until = "liurnia"
+done = [1041389412, 1041389413]
+requires = ["roderika.memento"]
+after = ["roderika.shack"]
+hint.ru = "Получишь золотое семечко. Не успеешь, семечко останется лежать в хижине."
+hint.en = "She gives a Golden Seed. If you are late, the seed is left in the shack."
+
+[[step]]
+id = "roderika.hold"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9010"
+needs = "person:n132001"
+done = [11109255]
+after = ["roderika.give"]
+hint.ru = "Она у камина Крепости. Перейдёт сюда сама, когда отдохнёшь в Лиурнии."
+hint.en = "She is by the fireplace of the Hold. She comes on her own once you rest in Liurnia."
+
+[[step]]
+id = "roderika.hewg"
+do = "talk"
+at = "npc:m11_10_00_00:c3451_9000"
+done = [11109210]
+requires = ["roderika.hold"]
+hint.ru = "Спроси кузнеца о Родерике."
+hint.en = "Ask the blacksmith about Roderika."
+
+[[step]]
+id = "roderika.tell"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9010"
+needs = "person:n132001"
+done = [11109256]
+requires = ["roderika.hewg"]
+hint.ru = "Передай ей слова кузнеца."
+hint.en = "Tell her what the blacksmith said."
+
+[[step]]
+id = "roderika.watch"
+do = "talk"
+at = "npc:m11_10_00_00:c3451_9000"
+done = [11109213]
+requires = ["roderika.tell"]
+hint.ru = "Попроси взять её в ученицы. Откажется, спроси ещё раз."
+hint.en = "Ask him to take her as an apprentice. If he refuses, ask again."
+
+[[step]]
+id = "roderika.tuner"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9011"
+needs = "person:n132001"
+optional = true
+done = [11109266]
+requires = ["roderika.watch"]
+hint.ru = "Перезайди: она работает напротив кузнеца и усиливает прах. Подними любой до +4 и поговори, покажет реверанс."
+hint.en = "Reload: she works opposite the blacksmith and strengthens ashes. Raise any to +4 and talk to learn her curtsy."
+
+[[step]]
+id = "roderika.burned"
+do = "talk"
+at = "npc:m11_10_00_00:c3451_9000"
+optional = true
+until = "maliketh"
+done = [11109227]
+requires = ["roderika.watch"]
+hint.ru = "Когда Древо сожжено, спроси, почему он всё ещё куёт."
+hint.en = "Once the Erdtree burns, ask why he still forges."
+
+[[step]]
+id = "roderika.stay"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9011"
+needs = "person:n132001"
+optional = true
+until = "maliketh"
+done = [11109276]
+requires = ["roderika.burned"]
+hint.ru = "Расспроси её о Хью."
+hint.en = "Ask her about Hewg."
+
+[[step]]
+id = "roderika.upset"
+do = "talk"
+at = "npc:m11_10_00_00:c3451_9000"
+optional = true
+until = "maliketh"
+done = [11109232]
+requires = ["roderika.stay"]
+hint.ru = "Спроси, что с ней."
+hint.en = "Ask what happened to her."
+
+[[step]]
+id = "roderika.masterpiece"
+do = "talk"
+at = "npc:m11_10_00_00:c3451_9000"
+optional = true
+until = "maliketh"
+done = [11109230]
+hint.ru = "Усиль любое оружие до предела: +25 или +10 у особого. Он скажет, что создал его для убийства бога."
+hint.en = "Take any weapon to its limit: +25, or +10 for a special one. He says it was made to slay a god."
+
+[[step]]
+id = "roderika.forgot"
+do = "talk"
+at = "npc:m11_10_00_00:c3451_9000"
+done = [11109246, 11109247]
+requires = ["roderika.watch"]
+after = ["roderika.masterpiece", "roderika.upset"]
+hint.ru = "После победы над Маликетом поговори с ним, потом с Родерикой. Ковать он не перестанет."
+hint.en = "After Maliketh talk to him, then to Roderika. He keeps forging."
+
+# --- Boc ---
+
+[[quest]]
+id = "boc"
+person = "person:3940"
+steps = [
+    "boc.tree", "boc.chiefs", "boc.needle", "boc.cliffs", "boc.gold", "boc.gift", "boc.lord", "boc.tear",
+    "boc.pate", "boc.praise", "boc.reborn", "boc.refuse",
+]
+
+[[step]]
+id = "boc.tree"
+do = "talk"
+at = "npc:m60_43_37_00:c4110_9000"
+needs = "person:3940"
+done = [1043379356]
+hint.ru = "Голос зовёт из маленького дерева у дороги. Ударь его и поговори."
+hint.en = "A voice calls from a small tree by the road. Hit it and talk."
+
+[[step]]
+id = "boc.chiefs"
+do = "take"
+item = "Sewing Needle"
+at = "boss:31150800"
+done = [31150800]
+hint.ru = "Два вождя в конце Прибрежной пещеры."
+hint.en = "Two chiefs at the end of the Coastal Cave."
+
+[[step]]
+id = "boc.needle"
+do = "bring"
+item = "Sewing Needle"
+from = "boss:31150800"
+at = "npc:m31_15_00_00:c4110_9000"
+needs = "person:3940"
+done = [31159206]
+requires = ["boc.tree", "boc.chiefs"]
+hint.ru = "Он лежит у входа в ту же пещеру."
+hint.en = "He lies near the entrance of the same cave."
+
+[[step]]
+id = "boc.cliffs"
+do = "talk"
+at = "npc:m60_39_40_00:c4110_9000"
+needs = "person:3940"
+optional = true
+done = [1039409255]
+requires = ["boc.needle"]
+hint.ru = "Теперь он шьёт бесплатно."
+hint.en = "He now does your sewing for free."
+
+[[step]]
+id = "boc.gold"
+do = "take"
+item = "Gold Sewing Needle"
+at = "lot:1037460000:m60_37_46_00:AEG099_630_9000"
+done = [1037467000]
+hint.ru = "В сундуке Храма клятв."
+hint.en = "In a chest at the Church of Vows."
+
+[[step]]
+id = "boc.gift"
+do = "bring"
+item = "Gold Sewing Needle"
+from = "lot:1037460000:m60_37_46_00:AEG099_630_9000"
+at = "npc:m60_36_48_00:c4110_9000"
+needs = "person:3940"
+done = [1036489208]
+requires = ["boc.needle", "boc.gold"]
+hint.ru = "Можно отдать и в другом месте, где он встретится."
+hint.en = "You can also hand it over wherever else you meet him."
+
+[[step]]
+id = "boc.lord"
+do = "talk"
+at = "npc:m60_39_51_00:c4110_9000"
+needs = "person:3940"
+optional = true
+done = [1039519205, 1039519206]
+requires = ["boc.gift"]
+hint.ru = "Он попросит разрешения звать тебя повелителем."
+hint.en = "He asks leave to call you his lord."
+
+[[step]]
+id = "boc.tear"
+do = "talk"
+at = "npc:m11_00_00_00:c4110_9000"
+needs = "person:3940"
+done = [11109806]
+requires = ["boc.gift"]
+after = ["boc.lord"]
+hint.ru = "Он просит слезу личинки, если Реннала побеждена. Давать её не стоит. После Маликета он на том же месте в Пепельной столице."
+hint.en = "If Rennala is beaten, he asks for a Larval Tear. Better not to give it. After Maliketh he is in the same spot of the Ashen Capital."
+
+[[step]]
+id = "boc.pate"
+do = "take"
+item = "Prattling Pate \"You're beautiful\""
+at = "lot:1037520070:m60_37_52_00:AEG099_641_9003"
+optional = true
+done = [1037527070]
+hint.ru = "Лежит в Деревне отшельников."
+hint.en = "It lies in the Hermit Village."
+
+[[step]]
+id = "boc.praise"
+do = "go"
+what.ru = "Использовать рядом голову «Ты прекраснее всех»"
+what.en = "Use the \"You're beautiful\" pate next to him"
+at = "npc:m11_00_00_00:c4110_9000"
+needs = "person:3940"
+ends = true
+fork = "boc"
+done = [1039409260]
+requires = ["boc.gift", "boc.pate"]
+hint.ru = "Так он останется жив. Потом скажи ему, что он и правда красив."
+hint.en = "This way he lives. Then tell him he really is beautiful."
+
+[[step]]
+id = "boc.reborn"
+do = "bring"
+item = "Larval Tear"
+from = "lot:1034420060:m60_34_42_00:AEG099_620_9006"
+at = "npc:m11_00_00_00:c4110_9000"
+needs = "person:3940"
+optional = true
+ends = true
+fork = "boc"
+done = [11109808]
+requires = ["boc.tear"]
+hint.ru = "Другой конец: он переродится у Ренналы и скоро умрёт."
+hint.en = "Another end: Rennala remakes him and he soon dies."
+
+[[step]]
+id = "boc.refuse"
+do = "talk"
+at = "npc:m11_00_00_00:c4110_9000"
+needs = "person:3940"
+optional = true
+ends = true
+fork = "boc"
+done = [11109812]
+requires = ["boc.tear"]
+hint.ru = "Ещё один конец: откажи ему, и он сам уйдёт к Реннале и погибнет."
+hint.en = "One more end: refuse, and he goes to Rennala on his own and dies."
+
+# --- Alexander ---
+
+[[quest]]
+id = "alexander"
+person = "person:3660"
+steps = [
+    "alexander.hole", "alexander.tunnel", "alexander.festival", "alexander.radahn", "alexander.dunes",
+    "alexander.stuck", "alexander.lava", "alexander.giant", "alexander.duel", "alexander.gift",
+]
+
+[[step]]
+id = "alexander.hole"
+do = "talk"
+at = "npc:m60_43_39_00:c4490_9000"
+needs = "person:3660"
+optional = true
+until = "festival_on"
+done = [1043399307]
+hint.ru = "Застрял в яме. Согласись помочь и бей сзади, пока не вылетит."
+hint.en = "He is stuck in a hole. Agree to help and hit him from behind until he pops out."
+
+[[step]]
+id = "alexander.tunnel"
+do = "talk"
+at = "npc:m32_07_00_00:c4490_9000"
+needs = "person:3660"
+optional = true
+until = "festival_on"
+done = [32009205, 32009206]
+hint.ru = "За дальней дверью Туннеля Гаэля, вход со стороны Каэлида."
+hint.en = "Behind the far door of Gael Tunnel; enter from the Caelid side."
+
+[[step]]
+id = "alexander.festival"
+do = "talk"
+at = "npc:m60_51_36_00:c4490_9000"
+needs = "person:3660"
+optional = true
+until = "radahn"
+done = [1051369255]
+hint.ru = "На площади замка, пока идёт фестиваль."
+hint.en = "On the castle plaza while the festival is on."
+
+[[step]]
+id = "alexander.radahn"
+do = "kill"
+at = "boss:1052380800"
+done = [9130]
+after = ["alexander.festival"]
+hint.ru = "Александра можно призвать в этот бой."
+hint.en = "Alexander can be summoned for this fight."
+
+[[step]]
+id = "alexander.dunes"
+do = "talk"
+at = "npc:m60_52_38_00:c4490_9002"
+needs = "person:3660"
+done = [1051369266]
+requires = ["alexander.radahn"]
+hint.ru = "Бродит по полю боя. Говори до конца."
+hint.en = "He wanders the battlefield. Talk to the end."
+
+[[step]]
+id = "alexander.stuck"
+do = "talk"
+at = "npc:m60_39_44_00:c4490_9000"
+needs = "person:3660"
+optional = true
+until = "gelmir"
+done = [1039449208, 1039449209, 1039449210]
+requires = ["alexander.dunes"]
+hint.ru = "Опять застрял, на обрыве над Кувшинбургом. Брось в него горшок с маслом и бей."
+hint.en = "Stuck again, on the cliff above Jarburg. Throw an oil pot at him and hit him."
+
+[[step]]
+id = "alexander.lava"
+do = "talk"
+at = "npc:m60_35_53_00:c4490_9000"
+needs = "person:3660"
+done = [1035539205]
+requires = ["alexander.dunes"]
+after = ["alexander.stuck"]
+hint.ru = "Стоит в лаве у форта Лайедд. Говори с камня рядом с ним, до конца."
+hint.en = "He stands in lava near Fort Laiedd. Talk from the rock next to him, to the end."
+
+[[step]]
+id = "alexander.giant"
+do = "kill"
+at = "boss:1052520800"
+done = [1052520800]
+after = ["alexander.lava"]
+hint.ru = "И в этом бою Александра можно призвать."
+hint.en = "He can be summoned here as well."
+
+[[step]]
+id = "alexander.duel"
+do = "take"
+item = "Shard of Alexander"
+at = "lot:101740:m13_00_00_00:c4490_9000"
+needs = "person:3660"
+done = [400174, 13009261]
+requires = ["alexander.lava", "alexander.giant"]
+hint.ru = "Он просит о поединке в Фарум-Азуле. Проиграешь, можно повторить."
+hint.en = "He asks for a duel in Farum Azula. If you lose, you may try again."
+
+[[step]]
+id = "alexander.gift"
+do = "bring"
+item = "Alexander's Innards"
+from = "lot:101740:m13_00_00_00:c4490_9000"
+at = "npc:m60_39_44_00:c4491_9000"
+needs = "person:3820"
+done = [1039449289]
+after = ["alexander.duel"]
+hint.ru = "Отнеси дитя кувшина в Кувшинбурге, если живых кувшинов там никто не бил."
+hint.en = "Take them to the Jar-Bairn in Jarburg, provided nobody harmed the living jars there."
+
+# --- Diallos and Jar-Bairn ---
+
+[[quest]]
+id = "diallos"
+person = "person:3440"
+steps = [
+    "diallos.hold", "diallos.town", "diallos.back", "diallos.manor", "diallos.brother", "diallos.jar",
+    "diallos.poachers", "diallos.potter", "diallos.last", "diallos.whip", "diallos.tale", "alexander.gift",
+    "diallos.companion",
+]
+
+[[step]]
+id = "diallos.hold"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9013"
+needs = "person:3440"
+optional = true
+until = "rykard"
+done = [11109405, 11109406]
+hint.ru = "Ищет пропавшую служанку. С этого всё начинается, но можно и пропустить."
+hint.en = "He is looking for a missing servant. The story starts here, but you can skip it."
+
+[[step]]
+id = "diallos.town"
+do = "talk"
+at = "npc:m60_37_44_00:c0000_9000"
+needs = "person:3440"
+until = "rykard"
+done = [1037449205]
+after = ["diallos.hold"]
+hint.ru = "Сидит на крыше в затопленном городе. Говори до конца."
+hint.en = "He sits on a roof in the flooded town. Talk to the end."
+
+[[step]]
+id = "diallos.back"
+do = "talk"
+at = "npc:m11_10_00_00:c0000_9013"
+needs = "person:3440"
+until = "rykard"
+done = [11109430]
+requires = ["diallos.town"]
+hint.ru = "Он расскажет, где Вулканово поместье."
+hint.en = "He tells you where Volcano Manor is."
+
+[[step]]
+id = "diallos.manor"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9022"
+needs = "person:3440"
+optional = true
+until = "rykard"
+done = [16009405, 16009406]
+requires = ["diallos.back"]
+hint.ru = "Гостиная поместья. Туда пускают тех, кто согласился служить Танит."
+hint.en = "The manor's drawing room, open to those who agreed to serve Tanith."
+
+[[step]]
+id = "diallos.brother"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9022"
+needs = "person:3440"
+done = [16009416, 3456, 3450, 3451]
+requires = ["diallos.back"]
+after = ["diallos.manor"]
+hint.ru = "Выполни первое задание Танит или победи Рикарда, потом поговори с ним: он уйдёт из поместья."
+hint.en = "Finish Tanith's first task or beat Rykard, then talk to him: he leaves the manor."
+
+[[step]]
+id = "diallos.jar"
+do = "talk"
+at = "npc:m60_39_44_00:c4491_9000"
+needs = "person:3820"
+done = [1039449255, 1039449256, 1039449258]
+hint.ru = "Кувшинбург. На вопрос о гончаре отвечай как хочешь."
+hint.en = "Jarburg. Answer the question about the Potentate as you like."
+
+[[step]]
+id = "diallos.poachers"
+do = "talk"
+at = "npc:m60_39_44_00:c4491_9000"
+needs = "person:3820"
+done = [1039449263]
+requires = ["diallos.jar"]
+hint.ru = "Отдыхай у ближней благодати и говори снова, пока не вспомнит о браконьерах. Перед этим встреть Александра."
+hint.en = "Rest at the nearby grace and talk again until poachers come up. Meet Alexander before that."
+
+[[step]]
+id = "diallos.potter"
+do = "talk"
+at = "npc:m60_39_44_00:c0000_9000"
+needs = "person:3440"
+optional = true
+done = [1039449305]
+requires = ["diallos.brother", "diallos.poachers"]
+hint.ru = "Теперь он живёт здесь."
+hint.en = "He lives here now."
+
+[[step]]
+id = "diallos.last"
+do = "talk"
+at = "npc:m60_39_44_00:c0000_9001"
+needs = "person:3440"
+done = [1039449315]
+requires = ["diallos.brother", "diallos.poachers"]
+after = ["diallos.potter"]
+hint.ru = "Пять раз вернись в Кувшинбург после отдыха. На деревню нападут. Скажи ему, что он всех защитил."
+hint.en = "Come back to Jarburg five times after resting. The village is attacked. Tell him he defended them."
+
+[[step]]
+id = "diallos.whip"
+do = "take"
+item = "Hoslow's Petal Whip"
+at = "lot:104510:m60_39_44_00:c0000_9001"
+optional = true
+done = [400451]
+requires = ["diallos.last"]
+hint.ru = "Перезайди: его вещи останутся на месте."
+hint.en = "Reload: his belongings stay where he was."
+
+[[step]]
+id = "diallos.tale"
+do = "talk"
+at = "npc:m60_39_44_00:c4491_9015"
+needs = "person:3820"
+done = [1039449270]
+requires = ["diallos.last"]
+hint.ru = "Дитя стоит рядом с Диаллосом. Говори, потом перезайди и говори ещё."
+hint.en = "The Jar-Bairn stands by Diallos. Talk, reload and talk again."
+
+[[step]]
+id = "diallos.companion"
+do = "take"
+item = "Companion Jar"
+at = "lot:104600:m60_39_44_00:AEG099_990_9005"
+done = [400460]
+requires = ["alexander.gift"]
+after = ["diallos.tale"]
+hint.ru = "Поговори ещё раз и перезайди: дитя уйдёт в путь и оставит подарок."
+hint.en = "Talk once more and reload: the Jar-Bairn sets out and leaves a gift."
+
+[event.zamor]
+flags = [1049539210]
+ru = "первый приход к Руинам Замора в горах"
+en = "first reaching the Zamor Ruins in the mountains"
+
+[event.enia]
+flags = [11109358]
+ru = "первый разговор с Энией"
+en = "the first talk with Enia"
+
+[event.grape]
+flags = [1039409206]
+ru = "первая виноградина, отданная Хёйтте"
+en = "giving Hyetta her first grape"
+
+[event.manor]
+flags = [16009208]
+ru = "вступление в Вулканово поместье"
+en = "joining Volcano Manor"
+
+[event.farewell]
+flags = [16009246]
+ru = "прощание с Танит после победы над Рикардом"
+en = "Tanith's farewell after Rykard's defeat"
+
+# --- Tanith and the manor assignments ---
+
+[[quest]]
+id = "manor"
+person = "person:3100"
+steps = [
+    "manor.join", "manor.istvan", "manor.shot", "manor.rileigh", "manor.blade", "manor.juno", "manor.cameo",
+    "manor.lord", "manor.rykard", "manor.castanets", "manor.dance",
+]
+
+[[step]]
+id = "manor.join"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9000"
+needs = "person:3100"
+until = "rykard"
+done = [16009208]
+hint.ru = "Согласись вступить и возьми ключ от гостиной. Попасть сюда можно по приглашению Райи или пешком через Гельмир."
+hint.en = "Agree to join and take the drawing-room key. You get here by Rya's invitation or on foot across Mt. Gelmir."
+
+[[step]]
+id = "manor.istvan"
+do = "kill"
+at = "invasion:7602"
+until = "farewell"
+done = [7602]
+requires = ["manor.join"]
+hint.ru = "Сначала прочти письмо на столе в гостиной. Красный знак в Замогилье у колизея."
+hint.en = "First read the letter on the drawing-room table. The red sign is in Limgrave by the colosseum."
+
+[[step]]
+id = "manor.shot"
+do = "take"
+item = "Magma Shot"
+at = "lot:100760:m16_00_00_00:AEG099_090_9000"
+optional = true
+until = "farewell"
+done = [400076]
+requires = ["manor.istvan"]
+hint.ru = "Поговори с Танит и вернись в гостиную: награда на столе."
+hint.en = "Talk to Tanith and return to the drawing room: the reward is on the table."
+
+[[step]]
+id = "manor.rileigh"
+do = "kill"
+at = "invasion:7603"
+until = "farewell"
+done = [7603]
+requires = ["manor.istvan"]
+after = ["manor.shot"]
+hint.ru = "Второе письмо появится после разговора с Танит. Знак на плато Альтус."
+hint.en = "The second letter appears after you talk to Tanith. The sign is on the Altus Plateau."
+
+[[step]]
+id = "manor.blade"
+do = "take"
+item = "Serpentbone Blade"
+at = "lot:100770:m16_00_00_00:AEG099_090_9001"
+optional = true
+until = "farewell"
+done = [400077]
+requires = ["manor.rileigh"]
+hint.ru = "Поговори с Танит: награда снова на столе."
+hint.en = "Talk to Tanith: the reward is on the table again."
+
+[[step]]
+id = "manor.juno"
+do = "kill"
+at = "invasion:7604"
+until = "farewell"
+done = [7604]
+requires = ["manor.rileigh"]
+after = ["manor.blade"]
+hint.ru = "Письмо красное, а знак далеко: на Вершинах великанов. Туда попадёшь только после Морготта."
+hint.en = "The letter is red and the sign is far away, on the Mountaintops of the Giants. You get there only after Morgott."
+
+[[step]]
+id = "manor.cameo"
+do = "take"
+item = "Taker's Cameo"
+at = "lot:100780:m16_00_00_00:AEG099_090_9002"
+optional = true
+until = "farewell"
+done = [400078]
+requires = ["manor.juno"]
+hint.ru = "Поговори с Танит и забери последнюю награду."
+hint.en = "Talk to Tanith and collect the last reward."
+
+[[step]]
+id = "manor.lord"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9000"
+needs = "person:3100"
+optional = true
+until = "rykard"
+done = [16009235]
+requires = ["manor.juno"]
+after = ["manor.cameo"]
+hint.ru = "Согласись встретиться с хозяином, и она перенесёт тебя к его залу. Можно дойти и самому."
+hint.en = "Agree to meet the lord and she takes you to his hall. You can also walk there."
+
+[[step]]
+id = "manor.rykard"
+do = "kill"
+at = "boss:16000800"
+done = [16000800]
+requires = ["manor.join"]
+after = ["manor.lord"]
+hint.ru = "После этого жители поместья разойдутся. Сначала закончи дела Райи, Лоскутика и Бернала."
+hint.en = "The guests of the manor leave after this. Finish the business of Rya, Patches and Bernahl first."
+
+[[step]]
+id = "manor.castanets"
+do = "take"
+item = "Dancer's Castanets"
+at = "lot:111815:m60_39_54_00:c0000_9003"
+optional = true
+done = [400181]
+after = ["manor.rykard"]
+hint.ru = "Их отдаст Лоскутик, когда ты встретишь его после Рикарда."
+hint.en = "Patches hands them over when you meet him after Rykard."
+
+[[step]]
+id = "manor.dance"
+do = "bring"
+item = "Dancer's Castanets"
+from = "lot:111815:m60_39_54_00:c0000_9003"
+at = "npc:m16_00_00_00:c0000_9024"
+needs = "person:3100"
+done = [16009256]
+requires = ["manor.rykard", "manor.castanets"]
+hint.ru = "Простись с ней в поместье, перезайди и иди к телу Рикарда. Если убить её там, нападёт её рыцарь."
+hint.en = "Say goodbye at the manor, reload and go to Rykard's remains. If you kill her there, her knight attacks."
+
+# --- Rya ---
+
+[[quest]]
+id = "rya"
+person = "person:3420"
+steps = [
+    "rya.meet", "rya.necklace", "rya.return", "rya.altus", "manor.join", "rya.room", "manor.istvan",
+    "manor.rileigh", "rya.fear", "rya.amnion", "rya.truth", "rya.tonic", "rya.give", "rya.wait", "rya.stay",
+    "rya.woe",
+]
+
+[[step]]
+id = "rya.meet"
+do = "talk"
+at = "npc:m60_37_42_00:c0000_9000"
+needs = "person:3420"
+optional = true
+until = "manor"
+done = [1037429209]
+hint.ru = "Согласись помочь ей."
+hint.en = "Agree to help her."
+
+[[step]]
+id = "rya.necklace"
+do = "take"
+item = "Rya's Necklace"
+at = "lot:113000:m60_36_43_00:c0000_9000"
+optional = true
+until = "manor"
+done = [400300]
+after = ["rya.meet"]
+hint.ru = "У Боггарта в хижине. Отдаст за 1000 рун; торгуйся, а не дерись."
+hint.en = "Boggart has it in his shack. He sells it for 1,000 runes; deal with him, do not fight."
+
+[[step]]
+id = "rya.return"
+do = "bring"
+item = "Rya's Necklace"
+from = "lot:113000:m60_36_43_00:c0000_9000"
+at = "npc:m60_37_42_00:c0000_9000"
+needs = "person:3420"
+optional = true
+until = "manor"
+done = [1037429210]
+requires = ["rya.necklace"]
+hint.ru = "Получишь приглашение в поместье."
+hint.en = "She gives you an invitation to the manor."
+
+[[step]]
+id = "rya.altus"
+do = "talk"
+at = "npc:m60_38_50_00:c0000_9004"
+needs = "person:3420"
+optional = true
+until = "manor"
+done = [1038519205]
+requires = ["rya.return"]
+hint.ru = "На плато Альтус возьми её за руку, и она перенесёт тебя в поместье."
+hint.en = "On the Altus Plateau take her hand and she brings you to the manor."
+
+[[step]]
+id = "rya.room"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9021"
+needs = "person:3420"
+optional = true
+until = "rykard"
+done = [16009305]
+requires = ["manor.join"]
+after = ["rya.altus"]
+hint.ru = "Она в гостиной поместья."
+hint.en = "She is in the manor's drawing room."
+
+[[step]]
+id = "rya.fear"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9021"
+needs = "person:3420"
+until = "rykard"
+done = [16009306, 16009307]
+requires = ["manor.rileigh"]
+after = ["rya.room"]
+hint.ru = "После двух заданий Танит она заговорит о странных звуках. Иди по ним: в одной из комнат ложная стена."
+hint.en = "After two of Tanith's tasks she mentions strange sounds. Follow them: one of the rooms has a fake wall."
+
+[[step]]
+id = "rya.amnion"
+do = "take"
+item = "Serpent's Amnion"
+at = "lot:16000710:m16_00_00_00:AEG099_990_9001"
+done = [16007710]
+hint.ru = "Лежит в Храме Игли, за аристократом божественной кожи."
+hint.en = "It lies in the Temple of Eiglay, past the Godskin Noble."
+
+[[step]]
+id = "rya.truth"
+do = "bring"
+item = "Serpent's Amnion"
+from = "lot:16000710:m16_00_00_00:AEG099_990_9001"
+at = "npc:m16_00_00_00:c0000_9021"
+needs = "person:3420"
+until = "rykard"
+done = [16009319]
+requires = ["rya.fear", "rya.amnion"]
+hint.ru = "Покажи ей находку, и она уйдёт. Обязательно до победы над Рикардом."
+hint.en = "Show her what you found and she leaves. This must be done before Rykard falls."
+
+[[step]]
+id = "rya.tonic"
+do = "take"
+item = "Tonic of Forgetfulness"
+at = "lot:100700:m16_00_00_00:c0000_9000"
+optional = true
+until = "farewell"
+done = [400070]
+requires = ["rya.truth"]
+hint.ru = "Расскажи Танит о Райе, и она даст зелье."
+hint.en = "Tell Tanith about Rya and she gives you the tonic."
+
+[[step]]
+id = "rya.give"
+do = "bring"
+item = "Tonic of Forgetfulness"
+from = "lot:100700:m16_00_00_00:c0000_9000"
+at = "npc:m16_00_00_00:c0000_9026"
+needs = "person:3420"
+optional = true
+fork = "rya"
+done = [16009327]
+requires = ["rya.truth", "rya.tonic"]
+hint.ru = "Она в комнате над Храмом Игли. С зельем она всё забудет и вернётся в гостиную. Можно и не давать."
+hint.en = "She is in a room above the Temple of Eiglay. With the tonic she forgets everything and returns to the drawing room. You may also withhold it."
+
+[[step]]
+id = "rya.wait"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9021"
+needs = "person:3420"
+optional = true
+done = [16009335]
+requires = ["rya.give"]
+hint.ru = "Когда Рикард побеждён и гостиная опустела, поговори с ней там."
+hint.en = "Once Rykard is beaten and the drawing room is empty, talk to her there."
+
+[[step]]
+id = "rya.stay"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9026"
+needs = "person:3420"
+fork = "rya"
+done = [16009328]
+requires = ["rya.truth"]
+hint.ru = "Другой путь: не давай зелье и не убивай её, как бы она ни просила. Говори до конца."
+hint.en = "The other way: do not give the tonic and do not kill her, however she begs. Talk to the end."
+
+[[step]]
+id = "rya.woe"
+do = "take"
+item = "Daedicar's Woe"
+at = "lot:110910:m16_00_00_00:c0000_9026"
+done = [400091]
+after = ["rya.wait", "rya.stay"]
+hint.ru = "После победы над Рикардом загляни в ту же комнату: она оставит подарок."
+hint.en = "After Rykard's defeat look into the same room: she leaves a gift."
+
+# --- Bernahl ---
+
+[[quest]]
+id = "bernahl"
+person = "person:3880"
+steps = [
+    "bernahl.shack", "manor.join", "bernahl.manor", "manor.istvan", "manor.rileigh", "bernahl.letter",
+    "bernahl.hunt", "bernahl.fury", "bernahl.after", "bernahl.duel",
+]
+
+[[step]]
+id = "bernahl.shack"
+do = "talk"
+at = "npc:m60_42_38_00:c0000_9000"
+needs = "person:3880"
+optional = true
+until = "manor"
+done = [1042389255, 1042389256]
+hint.ru = "Хижина мастера войны. Он учит боевым приёмам."
+hint.en = "The Warmaster's Shack. He teaches battle skills."
+
+[[step]]
+id = "bernahl.manor"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9023"
+needs = "person:3880"
+until = "maliketh"
+done = [16009455]
+requires = ["manor.join"]
+after = ["bernahl.shack"]
+hint.ru = "В коридоре за гостиной. Вступи в поместье, и он перейдёт туда."
+hint.en = "In the hallway past the drawing room. He moves there once you join the manor."
+
+[[step]]
+id = "bernahl.letter"
+do = "take"
+item = "Letter to Bernahl"
+at = "lot:102900:m16_00_00_00:c0000_9023"
+needs = "person:3880"
+until = "maliketh"
+done = [400290, 16009458]
+requires = ["bernahl.manor", "manor.rileigh"]
+hint.ru = "Выполни два задания Танит и поговори с ним ещё раз."
+hint.en = "Finish two of Tanith's tasks and talk to him again."
+
+[[step]]
+id = "bernahl.hunt"
+do = "kill"
+at = "invasion:11000740"
+until = "maliketh"
+done = [7605]
+requires = ["bernahl.letter"]
+hint.ru = "Вдвоём против двух бойцов в столице, до победы над Маликетом."
+hint.en = "The two of you face two fighters in the capital, before Maliketh falls."
+
+[[step]]
+id = "bernahl.fury"
+do = "take"
+item = "Gelmir's Fury"
+at = "lot:102910:m16_00_00_00:AEG099_090_9008"
+optional = true
+done = [400291]
+requires = ["bernahl.hunt"]
+hint.ru = "Вернись и поговори с ним."
+hint.en = "Go back and talk to him."
+
+[[step]]
+id = "bernahl.after"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9023"
+needs = "person:3880"
+optional = true
+done = [16009460]
+requires = ["bernahl.manor"]
+after = ["bernahl.fury"]
+hint.ru = "После победы над Рикардом поговори с ним, и он уйдёт."
+hint.en = "Talk to him after Rykard's defeat and he leaves."
+
+[[step]]
+id = "bernahl.duel"
+do = "kill"
+at = "invasion:13000180"
+done = [13000180]
+after = ["bernahl.hunt", "bernahl.after"]
+hint.ru = "Нападёт в Фарум-Азуле. С него доспех и когти."
+hint.en = "He invades in Farum Azula. He drops his armor and a claw talisman."
+
+# --- Patches ---
+
+[[quest]]
+id = "patches"
+person = "person:3680"
+steps = [
+    "patches.cave", "patches.isle", "patches.cliff", "manor.join", "patches.manor", "manor.istvan",
+    "manor.rileigh", "patches.letter", "patches.hunt", "patches.candle", "patches.castle", "patches.dance",
+    "patches.end",
+]
+
+[[step]]
+id = "patches.cave"
+do = "talk"
+at = "npc:m31_00_00_00:c0000_9001"
+needs = "person:3680"
+hostile_ok = true
+done = [31009206]
+hint.ru = "Открой сундук, и он нападёт. Прекрати бить, когда сдастся, и прости."
+hint.en = "Open the chest and he attacks. Stop hitting once he surrenders, and forgive him."
+
+[[step]]
+id = "patches.isle"
+do = "talk"
+at = "npc:m60_37_42_00:c0000_9002"
+needs = "person:3680"
+optional = true
+until = "manor"
+done = [1038419255]
+requires = ["patches.cave"]
+hint.ru = "Торгует у озера в Лиурнии."
+hint.en = "He trades by the lake in Liurnia."
+
+[[step]]
+id = "patches.cliff"
+do = "talk"
+at = "npc:m60_37_54_00:c0000_9000"
+needs = "person:3680"
+optional = true
+until = "manor"
+done = [1037549206, 1037549207, 1037549210]
+requires = ["patches.cave"]
+hint.ru = "Сидит у края обрыва на Гельмире и столкнёт тебя, если подойти за приманкой."
+hint.en = "He sits by a cliff on Mt. Gelmir and pushes you off if you go for the bait."
+
+[[step]]
+id = "patches.manor"
+do = "talk"
+at = "npc:m16_00_00_00:c0000_9020"
+needs = "person:3680"
+optional = true
+until = "rykard"
+done = [16009355]
+requires = ["patches.cave", "manor.join"]
+after = ["patches.isle", "patches.cliff"]
+hint.ru = "Теперь он в коридоре поместья."
+hint.en = "He is now in a hallway of the manor."
+
+[[step]]
+id = "patches.letter"
+do = "take"
+item = "Letter to Patches"
+at = "lot:101800:m16_00_00_00:c0000_9020"
+needs = "person:3680"
+optional = true
+until = "rykard"
+done = [400180]
+requires = ["patches.manor", "manor.rileigh"]
+hint.ru = "Выполни два задания Танит, расскажи ей о втором и поговори с ним."
+hint.en = "Finish two of Tanith's tasks, report the second and talk to him."
+
+[[step]]
+id = "patches.hunt"
+do = "kill"
+at = "invasion:7606"
+optional = true
+until = "rykard"
+done = [7606]
+requires = ["patches.letter"]
+hint.ru = "Красный знак в Разрушенном обрыве, на тропе между Лиурнией и плато Альтус."
+hint.en = "The red sign is in the Ruin-Strewn Precipice, on the way from Liurnia to the Altus Plateau."
+
+[[step]]
+id = "patches.candle"
+do = "take"
+item = "Magma Whip Candlestick"
+at = "lot:101820:m16_00_00_00:c0000_9020"
+needs = "person:3680"
+optional = true
+until = "rykard"
+done = [400182]
+requires = ["patches.hunt"]
+hint.ru = "Вернись к нему за наградой."
+hint.en = "Return to him for the reward."
+
+[[step]]
+id = "patches.castle"
+do = "talk"
+at = "npc:m60_39_54_00:c0000_9003"
+needs = "person:3680"
+done = [1039549205]
+requires = ["patches.cave"]
+after = ["patches.candle", "patches.manor", "manor.rykard"]
+hint.ru = "После победы над Рикардом поговори с ним в поместье, потом ищи в Сумрачном замке, перед залом смотрителя."
+hint.en = "After Rykard's defeat talk to him at the manor, then look for him in the Shaded Castle, before the castellan's hall."
+
+[[step]]
+id = "patches.dance"
+do = "take"
+item = "Dancer's Castanets"
+at = "lot:111815:m60_39_54_00:c0000_9003"
+optional = true
+done = [400181]
+requires = ["patches.castle"]
+hint.ru = "Отдаст в том же разговоре. Они нужны Танит."
+hint.en = "He hands them over in the same talk. They are meant for Tanith."
+
+[[step]]
+id = "patches.end"
+do = "talk"
+at = "npc:m31_00_00_00:c0000_9002"
+needs = "person:3680"
+hostile_ok = true
+done = [60832, 31009255]
+requires = ["patches.castle"]
+hint.ru = "Вернулся в свою пещеру. Дерись, пока не сдастся, и получишь жест."
+hint.en = "He is back in his cave. Fight until he surrenders and he teaches a gesture."
+
+# --- Varré ---
+
+[[quest]]
+id = "varre"
+person = "person:3180"
+steps = [
+    "varre.first", "gideon.enia", "varre.rose", "varre.invade", "varre.favor", "varre.blood", "varre.medal",
+    "varre.betray", "varre.last",
+]
+
+[[step]]
+id = "varre.first"
+do = "talk"
+at = "npc:m60_42_36_00:c0000_9000"
+needs = "person:3180"
+optional = true
+until = "enia"
+done = [1042369206]
+hint.ru = "Стоит у самого начала пути."
+hint.en = "He stands at the very start of the road."
+
+[[step]]
+id = "varre.rose"
+do = "talk"
+at = "npc:m60_35_44_00:c0000_9001"
+needs = "person:3180"
+done = [1035449206, 1035449207]
+requires = ["gideon.enia"]
+after = ["varre.first"]
+hint.ru = "Храм роз в Лиурнии. Скажи, что Два пальца показались странными."
+hint.en = "Rose Church in Liurnia. Say that the Two Fingers seemed off."
+
+[[step]]
+id = "varre.invade"
+do = "kill"
+at = "invasion:7612"
+done = [7612, 1035449235]
+requires = ["varre.rose"]
+hint.ru = "Знак у руин на плато Альтус, без сети. Вместо него подойдут три вторжения к игрокам."
+hint.en = "The sign is by ruins on the Altus Plateau, no network needed. Three invasions of other players also count."
+
+[[step]]
+id = "varre.favor"
+do = "take"
+item = "Lord of Blood's Favor"
+at = "lot:100310:m60_35_44_00:c0000_9001"
+needs = "person:3180"
+done = [400031]
+requires = ["varre.invade"]
+hint.ru = "Вернись к нему и согласись стать рыцарем."
+hint.en = "Return to him and agree to become a knight."
+
+[[step]]
+id = "varre.blood"
+do = "take"
+item = "Lord of Blood's Favor"
+at = "lot:100330:m10_01_00_00:c0000_9010"
+done = [400033]
+requires = ["varre.favor"]
+hint.ru = "Нужна кровь любой девы. Проще всего у Часовни ожидания: туда ведёт портал в Четырёх колокольнях. Подойдёт и тело в Храме сдержанности."
+hint.en = "Any maiden's blood will do. The Chapel of Anticipation is easiest: a portal at the Four Belfries leads there. The body in the Church of Inhibition also works."
+
+[[step]]
+id = "varre.medal"
+do = "talk"
+at = "npc:m60_35_44_00:c0000_9001"
+needs = "person:3180"
+done = [1035449226]
+requires = ["varre.blood"]
+hint.ru = "Отдай ткань. Он отрежет палец и даст медаль, которая переносит во дворец Могвин."
+hint.en = "Hand over the cloth. He takes a finger and gives a medal that teleports to Mohgwyn Palace."
+
+[[step]]
+id = "varre.betray"
+do = "kill"
+at = "invasion:7601"
+done = [7601]
+requires = ["varre.medal"]
+hint.ru = "Красный знак во дворце, у спуска к арене Мога."
+hint.en = "The red sign is in the palace, near the way down to Mohg's arena."
+
+[[step]]
+id = "varre.last"
+do = "talk"
+at = "npc:m12_05_00_00:c0000_9009"
+needs = "person:3180"
+done = [12059165]
+requires = ["varre.betray"]
+hint.ru = "Он лежит рядом. Говори до конца."
+hint.en = "He lies nearby. Talk to the end."
+
+# --- Yura and Shabriri ---
+
+[[quest]]
+id = "yura"
+person = "person:3620"
+steps = [
+    "yura.lake", "yura.nerijus", "yura.after", "yura.raven", "yura.gate", "yura.church", "yura.eleonora",
+    "yura.sword", "yura.shabriri",
+]
+
+[[step]]
+id = "yura.lake"
+do = "talk"
+at = "npc:m60_43_35_00:c0000_9002"
+needs = "person:3620"
+optional = true
+until = "zamor"
+done = [1043359255, 1043359256, 1043359257]
+hint.ru = "Сидит под навесом у озера Агил, где дракон."
+hint.en = "He sits under a ledge by Agheel Lake, where the dragon is."
+
+[[step]]
+id = "yura.nerijus"
+do = "kill"
+at = "invasion:1043379262"
+optional = true
+done = [1043379262]
+after = ["yura.lake"]
+hint.ru = "Нападёт в реке у Пещеры мутных вод. Продержись, и Юра придёт на помощь."
+hint.en = "He invades in the river by Murkwater Cave. Hold out and Yura comes to help."
+
+[[step]]
+id = "yura.after"
+do = "talk"
+at = "npc:m60_44_38_00:c0000_9000"
+needs = "person:3620"
+optional = true
+until = "zamor"
+done = [1044389206]
+requires = ["yura.nerijus"]
+hint.ru = "Он дальше вверх по реке."
+hint.en = "He is further up the river."
+
+[[step]]
+id = "yura.raven"
+do = "kill"
+at = "invasion:7607"
+until = "zamor"
+done = [7607]
+after = ["yura.after"]
+hint.ru = "Красный знак на мосту у главных ворот Академии. Юра сражается рядом."
+hint.en = "The red sign is on the bridge by the Academy's main gate. Yura fights alongside you."
+
+[[step]]
+id = "yura.gate"
+do = "talk"
+at = "npc:m60_35_46_00:c0000_9010"
+needs = "person:3620"
+until = "zamor"
+done = [1035469207]
+requires = ["yura.raven"]
+hint.ru = "Поговори с ним на том же мосту, до конца."
+hint.en = "Talk to him on the same bridge, to the end."
+
+[[step]]
+id = "yura.church"
+do = "talk"
+at = "npc:m60_39_52_00:c0000_9000"
+needs = "person:3620"
+until = "zamor"
+done = [1039529205]
+requires = ["yura.gate"]
+hint.ru = "Второй храм Марики на плато Альтус. Поговори до боя или после."
+hint.en = "The Second Church of Marika on the Altus Plateau. Talk before or after the fight."
+
+[[step]]
+id = "yura.eleonora"
+do = "kill"
+at = "invasion:1039520180"
+done = [1039520180]
+after = ["yura.church"]
+hint.ru = "Нападёт у того же храма."
+hint.en = "She invades by the same church."
+
+[[step]]
+id = "yura.sword"
+do = "take"
+item = "Nagakiba"
+at = "lot:101630:m60_39_52_00:AEG099_090_9000"
+done = [400163]
+requires = ["yura.church"]
+after = ["yura.eleonora"]
+hint.ru = "Поговори с Юрой и перезайди: меч останется у храма."
+hint.en = "Talk to Yura and reload: the sword is left by the church."
+
+[[step]]
+id = "yura.shabriri"
+do = "talk"
+at = "npc:m60_49_53_00:c0000_9002"
+needs = "person:3620"
+optional = true
+done = [1049539205, 1049539206]
+after = ["yura.sword"]
+hint.ru = "У Руин Замора в горах, в теле Юры. Он зовёт к Яростному Пламени под столицей; слушаться не обязательно."
+hint.en = "By the Zamor Ruins in the mountains, wearing Yura's body. He points to the Frenzied Flame under the capital; you need not obey."
+
+# --- Irina, Edgar and Hyetta ---
+
+[[quest]]
+id = "hyetta"
+person = "person:3380"
+steps = [
+    "irina.letter", "irina.edgar", "irina.leonine", "irina.thanks", "irina.body", "hyetta.grape",
+    "hyetta.lake", "hyetta.second", "hyetta.ruins", "hyetta.revenger", "hyetta.third", "hyetta.truth",
+    "hyetta.vyke", "hyetta.church", "hyetta.door", "hyetta.seal",
+]
+
+[[step]]
+id = "irina.letter"
+do = "take"
+item = "Irina's Letter"
+at = "lot:110800:m60_45_34_00:c0000_9000"
+needs = "person:3380"
+done = [1045349207, 400080]
+hint.ru = "Согласись отнести письмо отцу. С этого зависит и Хёйтта."
+hint.en = "Agree to carry the letter to her father. Hyetta depends on this too."
+
+[[step]]
+id = "irina.edgar"
+do = "bring"
+item = "Irina's Letter"
+from = "lot:110800:m60_45_34_00:c0000_9000"
+at = "npc:m60_43_31_00:c0000_9010"
+needs = "person:3400"
+optional = true
+until = "grape"
+done = [1043319206]
+requires = ["irina.letter"]
+hint.ru = "Он на стене Замка Морн."
+hint.en = "He is on the wall of Castle Morne."
+
+[[step]]
+id = "irina.leonine"
+do = "kill"
+at = "boss:1043300800"
+optional = true
+done = [1043300800]
+after = ["irina.edgar"]
+hint.ru = "В конце замка, у моря. Эдгара можно призвать."
+hint.en = "At the far end of the castle, by the sea. Edgar can be summoned."
+
+[[step]]
+id = "irina.thanks"
+do = "talk"
+at = "npc:m60_43_31_00:c0000_9010"
+needs = "person:3400"
+optional = true
+until = "grape"
+done = [1043319207]
+requires = ["irina.edgar", "irina.leonine"]
+hint.ru = "Скажи ему о победе, и он пойдёт к дочери."
+hint.en = "Tell him about the victory and he goes to his daughter."
+
+[[step]]
+id = "irina.body"
+do = "talk"
+at = "npc:m60_45_34_00:c0000_9002"
+needs = "person:3400"
+optional = true
+until = "grape"
+done = [1045349255]
+requires = ["irina.thanks"]
+hint.ru = "Он у тела Ирины, где вы встретились."
+hint.en = "He is by Irina's body, where you met her."
+
+[[step]]
+id = "hyetta.grape"
+do = "take"
+item = "Shabriri Grape"
+at = "lot:10000850:m10_00_00_00:AEG099_990_9002"
+done = [10007850]
+hint.ru = "Первая из трёх. Лежит в замке у пленника в тронном зале."
+hint.en = "The first of three. It lies in the castle by the captive in the throne room."
+
+[[step]]
+id = "hyetta.lake"
+do = "bring"
+item = "Shabriri Grape"
+from = "lot:10000850:m10_00_00_00:AEG099_990_9002"
+at = "npc:m60_39_40_00:c0000_9001"
+needs = "person:3380"
+done = [1039409206]
+requires = ["irina.letter", "hyetta.grape"]
+hint.ru = "Она появится в Лиурнии, когда Ирины уже нет в живых. Для этого хватит отдыха у благодати в Лиурнии."
+hint.en = "She appears in Liurnia once Irina is dead. Resting at a grace in Liurnia is enough for that."
+
+[[step]]
+id = "hyetta.second"
+do = "take"
+item = "Shabriri Grape"
+at = "lot:1039410200:m60_39_41_00:AEG099_090_9000"
+done = [1039417200]
+hint.ru = "В подвале Очищенных руин, под плитами. Их разбивают кувырком."
+hint.en = "In the cellar of the Purified Ruins, under boards you can roll through."
+
+[[step]]
+id = "hyetta.ruins"
+do = "bring"
+item = "Shabriri Grape"
+from = "lot:1039410200:m60_39_41_00:AEG099_090_9000"
+at = "npc:m60_38_41_00:c0000_9010"
+needs = "person:3380"
+done = [1038419205]
+requires = ["hyetta.lake", "hyetta.second"]
+hint.ru = "Она перешла к Очищенным руинам."
+hint.en = "She has moved to the Purified Ruins."
+
+[[step]]
+id = "hyetta.revenger"
+do = "take"
+item = "Shabriri Grape"
+at = "invasion:1033440180"
+done = [1033440180]
+after = ["hyetta.lake"]
+hint.ru = "Хижина мстителя на западе Лиурнии. Он нападёт, когда Хёйтта получила первую виноградину."
+hint.en = "Revenger's Shack in western Liurnia. He invades once Hyetta has had her first grape."
+
+[[step]]
+id = "hyetta.third"
+do = "bring"
+item = "Shabriri Grape"
+from = "invasion:1033440180"
+at = "npc:m60_38_43_00:c0000_9001"
+needs = "person:3380"
+done = [1038439206]
+requires = ["hyetta.ruins", "hyetta.revenger"]
+hint.ru = "У моста в затопленном городе. Потом скажи ей, чьи это были глаза."
+hint.en = "By the bridge in the flooded town. Then tell her what the grapes really are."
+
+[[step]]
+id = "hyetta.truth"
+do = "talk"
+at = "npc:m60_38_43_00:c0000_9001"
+needs = "person:3380"
+done = [1038439209]
+requires = ["hyetta.third"]
+hint.ru = "Отойди отдохнуть и вернись к ней."
+hint.en = "Rest somewhere and come back to her."
+
+[[step]]
+id = "hyetta.vyke"
+do = "take"
+item = "Fingerprint Grape"
+at = "invasion:1037490180"
+done = [1037490180]
+hint.ru = "Нападёт у Храма сдержанности."
+hint.en = "He invades by the Church of Inhibition."
+
+[[step]]
+id = "hyetta.church"
+do = "bring"
+item = "Fingerprint Grape"
+from = "invasion:1037490180"
+at = "npc:m60_36_49_00:c0000_9010"
+needs = "person:3380"
+done = [1036499206, 1036499207]
+requires = ["hyetta.truth", "hyetta.vyke"]
+hint.ru = "Храм Беллум на севере Лиурнии."
+hint.en = "Bellum Church in the north of Liurnia."
+
+[[step]]
+id = "hyetta.door"
+do = "talk"
+at = "npc:m35_00_00_00:c0000_9000"
+needs = "person:3380"
+done = [35009205]
+requires = ["hyetta.church"]
+hint.ru = "Глубоко под столицей, у двери Трёх пальцев. Открыть дверь и принять пламя значит выбрать концовку; отменить её может только игла Миллисенты."
+hint.en = "Deep below the capital, by the door of the Three Fingers. Entering and taking the flame picks an ending; only Millicent's needle can undo it."
+
+[[step]]
+id = "hyetta.seal"
+do = "take"
+item = "Frenzied Flame Seal"
+at = "lot:100890:m35_00_00_00:AEG099_090_9007"
+optional = true
+done = [400089]
+requires = ["hyetta.door"]
+hint.ru = "Необязательно: только если принять пламя. Поговори с ней после, коснись её и перезайди."
+hint.en = "Optional: only if you take the flame. Talk to her afterwards, touch her and reload."
+
+[event.seluvis_end]
+flags = [1034509433, 1034509424]
+ru = "клинок у Ренни: Селувис погибает"
+en = "Ranni getting the blade: Seluvis dies"
+
+[event.moat]
+flags = [1045520180]
+ru = "вторжение Поедателя Отбросов во рву столицы"
+en = "the Dung Eater's invasion in the capital's moat"
+
+# --- Latenna ---
+
+[[quest]]
+id = "latenna"
+person = "person:4100"
+steps = [
+    "latenna.left", "latenna.talk", "latenna.right", "latenna.last", "latenna.stone",
+]
+
+[[step]]
+id = "latenna.left"
+do = "take"
+item = "Haligtree Secret Medallion (Right)"
+at = "lot:101300:m60_35_42_00:c3670_9000"
+done = [400130]
+hint.ru = "Старик в Деревне альбинавров прикинулся горшком. Ударь горшок и поговори. Потом в Крепости может напасть Энша."
+hint.en = "An old man in the Village of the Albinaurics is disguised as a pot. Hit it and talk. Ensha may then attack you in the Hold."
+
+[[step]]
+id = "latenna.talk"
+do = "talk"
+at = "npc:m60_36_41_00:c3170_9000"
+needs = "person:4100"
+done = [1036419209, 400410]
+requires = ["latenna.left"]
+hint.ru = "Лачуга волчьего ночлега: вход через Приозёрную хрустальную пещеру. Покажи медальон и согласись выполнить просьбу: она станет духом-помощником."
+hint.en = "Slumbering Wolf's Shack, reached through the Lakeside Crystal Cave. Show the medallion and agree to her request: she becomes a spirit ash."
+
+[[step]]
+id = "latenna.right"
+do = "take"
+item = "Haligtree Secret Medallion (Left)"
+at = "lot:1051580800:m60_51_58_00:AEG099_990_9000"
+done = [1051587800]
+hint.ru = "Вторая половина у командующего Найла в замке Соль."
+hint.en = "The other half is past Commander Niall in Castle Sol."
+
+[[step]]
+id = "latenna.last"
+do = "talk"
+at = "npc:m60_47_58_00:c3170_9000"
+needs = "person:4100"
+done = [1047589205, 1047589206]
+requires = ["latenna.talk", "latenna.right"]
+hint.ru = "Подними медальон на Великом подъёмнике Рольда, дойди до Руин отступников и призови Латенну рядом с великаншей."
+hint.en = "Hoist the medallion at the Grand Lift of Rold, reach the Apostate Derelict and summon Latenna next to the giant woman."
+
+[[step]]
+id = "latenna.stone"
+do = "take"
+item = "Somber Ancient Dragon Smithing Stone"
+at = "lot:104110:m60_47_58_00:AEG099_990_9001"
+done = [400411]
+requires = ["latenna.last"]
+hint.ru = "Поговори с ней до конца: камень останется там же."
+hint.en = "Talk to her to the end: the stone is left there."
+
+# --- Thops ---
+
+[[quest]]
+id = "thops"
+person = "person:3800"
+steps = [
+    "thops.meet", "thops.key", "thops.give", "thops.staff",
+]
+
+[[step]]
+id = "thops.meet"
+do = "talk"
+at = "npc:m60_39_39_00:c0000_9000"
+needs = "person:3800"
+optional = true
+done = [1039399205, 1039399206]
+hint.ru = "Храм Ирит на юге Лиурнии. Дай ему немного рун."
+hint.en = "The Church of Irith in southern Liurnia. Give him a few runes."
+
+[[step]]
+id = "thops.key"
+do = "take"
+item = "Academy Glintstone Key"
+at = "lot:14000930:m14_00_00_00:AEG099_620_9052"
+done = [14007930]
+hint.ru = "Нужен второй ключ, внутри Академии: он на люстре над Храмом Кукушки, туда прыгают с балок."
+hint.en = "You need the second key, inside the Academy: it is on a chandelier above the Church of the Cuckoo; jump there from the rafters."
+
+[[step]]
+id = "thops.give"
+do = "bring"
+item = "Academy Glintstone Key"
+from = "lot:14000930:m14_00_00_00:AEG099_620_9052"
+at = "npc:m60_39_39_00:c0000_9000"
+needs = "person:3800"
+done = [1039399220]
+requires = ["thops.key"]
+after = ["thops.meet"]
+hint.ru = "Отдай ключ. После этого он уйдёт из храма."
+hint.en = "Give him the key. He then leaves the church."
+
+[[step]]
+id = "thops.staff"
+do = "take"
+item = "Thops's Barrier"
+at = "lot:103602:m14_00_00_00:AEG099_090_9004"
+done = [400362]
+requires = ["thops.give"]
+hint.ru = "Он дошёл до Академии и умер за столом. Рядом его заклинание и колокольная сфера."
+hint.en = "He reached the Academy and died at a desk. His sorcery and bell bearing are by him."
+
+# --- Sellen and Jerren ---
+
+[[quest]]
+id = "sellen"
+person = "person:3460"
+steps = [
+    "sellen.meet", "sellen.azur", "sellen.show", "sellen.lusat", "sellen.report", "sellen.festival",
+    "alexander.radahn", "sellen.chains", "sellen.stone", "sellen.jerren", "sellen.doll", "sellen.rennala",
+    "sellen.fight", "sellen.last", "sellen.betray", "sellen.reward",
+]
+
+[[step]]
+id = "sellen.meet"
+do = "talk"
+at = "npc:m60_44_36_00:c0000_9000"
+needs = "person:3460"
+done = [1044369209]
+hint.ru = "В подвале Руин у дороги, за тыквоголовым. Попросись в ученики."
+hint.en = "In the cellar of the Waypoint Ruins, past the pumpkin head. Ask to become her pupil."
+
+[[step]]
+id = "sellen.azur"
+do = "take"
+item = "Comet Azur"
+at = "lot:104400:m60_37_53_00:c3710_9000"
+done = [400440]
+hint.ru = "Окаменевший чародей на Гельмире, у обрыва за Деревней отшельников."
+hint.en = "A petrified sorcerer on Mt. Gelmir, by the cliff past the Hermit Village."
+
+[[step]]
+id = "sellen.show"
+do = "talk"
+at = "npc:m60_44_36_00:c0000_9000"
+needs = "person:3460"
+done = [1044369225, 400102]
+requires = ["sellen.meet", "sellen.azur"]
+hint.ru = "Расскажи про комету и согласись помочь. Она даст ключ от печати."
+hint.en = "Tell her about the comet and agree to help. She gives you a key for a seal."
+
+[[step]]
+id = "sellen.lusat"
+do = "take"
+item = "Stars of Ruin"
+at = "lot:104300:m31_11_00_00:c3720_9000"
+done = [400430]
+requires = ["sellen.show"]
+hint.ru = "Убежище Селлии: ход за ложной стеной на кладбище у города, потом печать под мостиком."
+hint.en = "Sellia Hideaway: the way in is behind a fake wall in the graveyard by the town, then break the seal."
+
+[[step]]
+id = "sellen.report"
+do = "talk"
+at = "npc:m60_44_36_00:c0000_9000"
+needs = "person:3460"
+done = [1044369228, 14009263]
+requires = ["sellen.lusat"]
+hint.ru = "Расскажи о Лусате. Если Селлены тут уже нет, расскажи ей в новом теле."
+hint.en = "Tell her about Lusat. If she is gone, tell her once she has her new body."
+
+[[step]]
+id = "sellen.festival"
+do = "talk"
+at = "npc:m60_51_36_00:c0000_9006"
+needs = "person:3360"
+optional = true
+until = "radahn"
+done = [1051369205, 1051369206]
+hint.ru = "Ведущий фестиваля в замке Рыжей Гривы."
+hint.en = "The host of the festival at Redmane Castle."
+
+[[step]]
+id = "sellen.chains"
+do = "talk"
+at = "npc:m60_41_33_00:c0000_9000"
+needs = "person:3460"
+done = [1044369231]
+requires = ["sellen.meet"]
+after = ["sellen.report"]
+hint.ru = "Подвал Руин Ведьмовой погибели на полуострове. Здесь прикована настоящая Селлена."
+hint.en = "The cellar of the Witchbane Ruins on the peninsula. The real Sellen is chained here."
+
+[[step]]
+id = "sellen.stone"
+do = "take"
+item = "Sellen's Primal Glintstone"
+at = "lot:101000:m60_41_33_00:c0000_9000"
+needs = "person:3460"
+done = [400100]
+requires = ["sellen.chains", "alexander.radahn"]
+hint.ru = "После победы над Раданом вернись к ней ещё раз. Рядом может стоять Джеррен."
+hint.en = "Come back to her after beating Radahn. Jerren may be standing nearby."
+
+[[step]]
+id = "sellen.jerren"
+do = "talk"
+at = "npc:m60_41_33_00:c0000_9002"
+needs = "person:3360"
+optional = true
+done = [1041339255, 1041339256]
+requires = ["alexander.radahn", "sellen.chains"]
+hint.ru = "Он у тех же руин."
+hint.en = "He is by the same ruins."
+
+[[step]]
+id = "sellen.doll"
+do = "bring"
+item = "Sellen's Primal Glintstone"
+from = "lot:101000:m60_41_33_00:c0000_9000"
+at = "npc:m60_34_50_00:c0000_9005"
+needs = "person:3460"
+done = [1034509256]
+requires = ["sellen.stone"]
+hint.ru = "Подвал в развалинах у Башни Селувиса, под ложным полом, за ложной стеной. Вставь камень кукле, похожей на Селлену."
+hint.en = "The cellar in the ruins near Seluvis's Rise, under a fake floor and past a fake wall. Put the stone in the doll that looks like Sellen."
+
+[[step]]
+id = "sellen.rennala"
+do = "kill"
+at = "boss:14000800"
+done = [9118, 14000800]
+hint.ru = "Без этого Селлена не вернётся в Академию."
+hint.en = "Sellen does not return to the Academy without this."
+
+[[step]]
+id = "sellen.fight"
+do = "kill"
+at = "enemy:m14_00_00_00:c0000_9031"
+fork = "sellen"
+done = [7609]
+requires = ["sellen.doll", "sellen.rennala"]
+hint.ru = "У дверей Библиотеки два знака. Золотой: ты за Селлену."
+hint.en = "There are two signs by the library doors. The gold one puts you on Sellen's side."
+
+[[step]]
+id = "sellen.last"
+do = "talk"
+at = "npc:m14_00_00_00:c0000_9015"
+needs = "person:3460"
+ends = true
+done = [14009266]
+requires = ["sellen.fight"]
+hint.ru = "Поговори с ней в Библиотеке до конца. Перезайди, если рассказано о Лусате: её доспех, шляпа и посохи Академии твои."
+hint.en = "Talk to her in the library to the end. If she knows about Lusat, reload to find what became of her."
+
+[[step]]
+id = "sellen.betray"
+do = "kill"
+at = "invasion:7608"
+optional = true
+fork = "sellen"
+done = [7608]
+requires = ["sellen.doll", "sellen.rennala"]
+hint.ru = "Другой конец: красный знак, ты за Джеррена."
+hint.en = "The other end: the red sign puts you on Jerren's side."
+
+[[step]]
+id = "sellen.reward"
+do = "take"
+item = "Ancient Dragon Smithing Stone"
+at = "lot:104000:m14_00_00_00:c0000_9032"
+needs = "person:3360"
+optional = true
+ends = true
+done = [400400]
+requires = ["sellen.betray"]
+hint.ru = "Джеррен ждёт в Библиотеке и благодарит за помощь."
+hint.en = "Jerren waits in the library and thanks you for the help."
+
+# --- Seluvis ---
+
+[[quest]]
+id = "seluvis"
+person = "person:3560"
+steps = [
+    "ranni.serve", "ranni.seluvis", "seluvis.potion", "seluvis.pour", "seluvis.tell", "seluvis.scheme",
+    "seluvis.amber", "seluvis.give", "seluvis.bell", "seluvis.draught",
+]
+
+[[step]]
+id = "seluvis.potion"
+do = "take"
+item = "Seluvis's Potion"
+at = "lot:101400:m60_34_50_00:c0000_9001"
+needs = "person:3560"
+until = "seluvis_end"
+done = [400140]
+requires = ["ranni.seluvis"]
+hint.ru = "После разговора с образами поднимись к Ренни, потом зайди к нему в башню."
+hint.en = "After talking to the images go up to Ranni, then visit him in his tower."
+
+[[step]]
+id = "seluvis.pour"
+do = "bring"
+item = "Seluvis's Potion"
+from = "lot:101400:m60_34_50_00:c0000_9001"
+at = "npc:m11_10_00_00:c0000_9021"
+needs = "person:n132400"
+until = "seluvis_end"
+done = [11109552, 11109919, 35009326]
+requires = ["seluvis.potion"]
+hint.ru = "Отдай зелье Гидеону, и никто не пострадает. Нефели и Поедатель Отбросов от него станут куклами."
+hint.en = "Give the potion to Gideon and nobody is hurt. Nepheli and the Dung Eater would become puppets."
+
+[[step]]
+id = "seluvis.tell"
+do = "talk"
+at = "npc:m60_34_50_00:c0000_9001"
+needs = "person:3560"
+until = "seluvis_end"
+done = [1034509313]
+requires = ["seluvis.pour"]
+hint.ru = "Скажи, что Нефели выпила. Он начнёт продавать чары."
+hint.en = "Tell him Nepheli drank it. He starts selling sorceries."
+
+[[step]]
+id = "seluvis.scheme"
+do = "talk"
+at = "npc:m60_34_50_00:c0000_9001"
+needs = "person:3560"
+until = "seluvis_end"
+done = [1034509333, 1034509334]
+requires = ["seluvis.tell"]
+hint.ru = "Купи у него куклу за звёздные осколки или загляни в его тайный подвал в развалинах рядом и спроси о нём. Потом перезайди."
+hint.en = "Buy a puppet for Starlight Shards, or find his secret cellar in the ruins nearby and ask about it. Then reload."
+
+[[step]]
+id = "seluvis.amber"
+do = "take"
+item = "Amber Starlight"
+at = "lot:1040520000:m60_40_52_00:AEG099_090_9003"
+done = [1040527000]
+hint.ru = "Плато Альтус, у Убежища святой Трины."
+hint.en = "The Altus Plateau, by St. Trina's Hideaway."
+
+[[step]]
+id = "seluvis.give"
+do = "bring"
+item = "Amber Starlight"
+from = "lot:1040520000:m60_40_52_00:AEG099_090_9003"
+at = "npc:m60_34_50_00:c0000_9001"
+needs = "person:3560"
+until = "seluvis_end"
+done = [1034509335]
+requires = ["seluvis.scheme", "seluvis.amber"]
+hint.ru = "Принеси до того, как отдашь Ренни клинок: потом он погибнет."
+hint.en = "Bring it before you give Ranni the blade: he dies after that."
+
+[[step]]
+id = "seluvis.draught"
+do = "take"
+item = "Amber Draught"
+at = "lot:101450:m60_34_50_00:c0000_9001"
+needs = "person:3560"
+until = "seluvis_end"
+done = [400145]
+requires = ["seluvis.give"]
+hint.ru = "Перезайди и поговори. Состав он просит дать Ренни. Не давай: она убьёт и его, и тебя."
+hint.en = "Reload and talk. He wants you to give it to Ranni. Do not: she kills both him and you."
+
+[[step]]
+id = "seluvis.bell"
+do = "take"
+item = "Seluvis's Bell Bearing"
+at = "lot:101480:m60_34_50_00:AEG099_090_9001"
+optional = true
+done = [400148]
+after = ["ranni.seluvis"]
+hint.ru = "Когда Ренни получит клинок, его вещи останутся в башне."
+hint.en = "Once Ranni has the blade, his belongings are left in the tower."
+
+# --- Gurranq ---
+
+[[quest]]
+id = "gurranq"
+person = "person:3640"
+steps = [
+    "gurranq.d", "gurranq.root", "gurranq.map", "gurranq.first", "gurranq.fourth", "gurranq.fifth",
+    "gurranq.last",
+]
+
+[[step]]
+id = "gurranq.d"
+do = "talk"
+at = "npc:m60_44_39_00:c0000_9000"
+needs = "person:4040"
+optional = true
+until = "forge"
+done = [1044399205, 1044399206]
+hint.ru = "Ди стоит у дороги к Летнему водоёму и предупреждает о мёртвых."
+hint.en = "D stands by the road to Summonwater Village and warns you about the dead."
+
+[[step]]
+id = "gurranq.root"
+do = "take"
+item = "Deathroot"
+at = "boss:1045390800"
+done = [1045390800]
+after = ["gurranq.d"]
+hint.ru = "Лодочник в затопленной деревне. Первый из девяти корней."
+hint.en = "The boatman in the flooded village. The first of nine roots."
+
+[[step]]
+id = "gurranq.map"
+do = "talk"
+at = "npc:m60_45_39_00:c0000_9000"
+needs = "person:4040"
+optional = true
+until = "forge"
+done = [1045399206]
+requires = ["gurranq.root"]
+hint.ru = "Покажи ему корень: он отметит на карте прибежище и портал к нему. В Крепости он тоже подскажет."
+hint.en = "Show him the root: he marks the sanctum and a portal to it on your map. He can do so in the Hold as well."
+
+[[step]]
+id = "gurranq.first"
+do = "bring"
+item = "Deathroot"
+from = "boss:1045390800"
+at = "npc:m60_51_43_00:c2110_9000"
+needs = "person:3640"
+done = [400239]
+requires = ["gurranq.root"]
+after = ["gurranq.map"]
+hint.ru = "Звериное прибежище на северо-востоке Каэлида. Получишь печать и глаз, который дрожит рядом с корнями."
+hint.en = "The Bestial Sanctum in north-eastern Caelid. You get a seal and an eye that trembles near roots."
+
+[[step]]
+id = "gurranq.fourth"
+do = "bring"
+item = "Deathroot"
+from = "lot:30050030:m30_05_00_00:AEG099_630_9000"
+at = "npc:m60_51_43_00:c2110_9000"
+needs = "person:3640"
+done = [400235]
+requires = ["gurranq.first"]
+hint.ru = "Носи корни дальше, отдых между ними не нужен. За второй, третий и четвёртый свои награды."
+hint.en = "Keep bringing roots, no rest needed in between. The second, third and fourth each have a reward."
+
+[[step]]
+id = "gurranq.fifth"
+do = "bring"
+item = "Deathroot"
+from = "lot:30110000:m30_11_00_00:AEG099_630_9000"
+at = "npc:m60_51_43_00:c2110_9000"
+needs = "person:3640"
+hostile_ok = true
+done = [400231]
+requires = ["gurranq.fourth"]
+hint.ru = "После четвёртого он нападёт. Бей или держись, пока он не успокоится, но не убивай. Потом неси пятый корень."
+hint.en = "After the fourth he attacks. Fight or hold out until he calms down, but do not kill him. Then bring the fifth root."
+
+[[step]]
+id = "gurranq.last"
+do = "bring"
+item = "Deathroot"
+from = "lot:30200910:m30_20_00_00:AEG099_630_9001"
+at = "npc:m60_51_43_00:c2110_9000"
+needs = "person:3640"
+done = [400230]
+requires = ["gurranq.fifth"]
+hint.ru = "Всего корней девять: у лодочников и в сундуках катакомб. За девятый даст драконий камень."
+hint.en = "There are nine roots in all, carried by boatmen or in catacomb chests. The ninth earns a dragon smithing stone."
+
+# --- Blackguard Big Boggart ---
+
+[[quest]]
+id = "boggart"
+person = "person:4140"
+steps = [
+    "boggart.necklace", "boggart.prawn", "boggart.friend", "boggart.moat", "boggart.warn", "boggart.last",
+]
+
+[[step]]
+id = "boggart.necklace"
+do = "take"
+item = "Rya's Necklace"
+at = "lot:113000:m60_36_43_00:c0000_9000"
+needs = "person:4140"
+optional = true
+until = "moat"
+done = [400300]
+hint.ru = "Хижина у озера в Лиурнии. Купи у него ожерелье, а не дерись."
+hint.en = "The shack by the lake in Liurnia. Buy the necklace, do not fight."
+
+[[step]]
+id = "boggart.prawn"
+do = "talk"
+at = "npc:m60_36_43_00:c0000_9000"
+needs = "person:4140"
+until = "moat"
+done = [1036439207, 1036439210]
+after = ["boggart.necklace"]
+hint.ru = "Когда Райя получит ожерелье, купи у него варёную креветку."
+hint.en = "Once Rya has her necklace, buy a boiled prawn from him."
+
+[[step]]
+id = "boggart.friend"
+do = "talk"
+at = "npc:m60_36_43_00:c0000_9000"
+needs = "person:4140"
+until = "moat"
+done = [1036439212, 1036439213, 1036439214, 4146, 4147]
+requires = ["boggart.prawn"]
+hint.ru = "Перезайди и поговори ещё: он признает тебя своим."
+hint.en = "Reload and talk again: he accepts you as a friend."
+
+[[step]]
+id = "boggart.moat"
+do = "talk"
+at = "npc:m60_44_52_00:c0000_9000"
+needs = "person:4140"
+until = "moat"
+done = [1044529256, 1044529261]
+requires = ["boggart.friend"]
+hint.ru = "Доберись до плато Альтус. Теперь он варит крабов у внешнего рва столицы."
+hint.en = "Reach the Altus Plateau. He now boils crab by the capital's outer moat."
+
+[[step]]
+id = "boggart.warn"
+do = "talk"
+at = "npc:m60_44_52_00:c0000_9000"
+needs = "person:4140"
+until = "moat"
+done = [1044529257, 1044529258, 1044529259]
+requires = ["boggart.moat"]
+hint.ru = "Когда Поедатель Отбросов выпущен из камеры, спроси, чем он встревожен."
+hint.en = "Once the Dung Eater is out of his cell, ask what troubles him."
+
+[[step]]
+id = "boggart.last"
+do = "talk"
+at = "npc:m60_44_52_00:c0000_9000"
+needs = "person:4140"
+done = [1044529270, 1044529271]
+requires = ["boggart.warn"]
+hint.ru = "Перезайди. Помочь ему уже нельзя, но можно поговорить. На теле останется проклятие посева."
+hint.en = "Reload. He is past helping, but you can still talk. A seedbed curse is left on the body."
+
+[event.charm]
+flags = [4927]
+ru = "подход к Пристанищу Теней: чары Микеллы рушатся"
+en = "reaching the Shadow Keep: Miquella's charm breaks"
+
+[event.altus_shadow]
+flags = [4925, 4927]
+ru = "победа над Релланой или другой путь в Скаду-Альтус"
+en = "beating Rellana or taking another way into Scadu Altus"
+
+[event.messmer]
+flags = [9146, 21010800]
+ru = "победа над Мессмером"
+en = "beating Messmer"
+
+# --- Leda ---
+
+[[quest]]
+id = "leda"
+dlc = true
+person = "person:n141800"
+steps = [
+    "leda.mohg", "leda.highroad", "leda.charm", "leda.suspect", "leda.hunt", "leda.hornsent", "leda.betray",
+    "leda.thanks", "leda.ansbach", "leda.battle", "leda.armor", "leda.talisman",
+]
+
+[[step]]
+id = "leda.mohg"
+do = "talk"
+at = "npc:m12_05_00_00:c0000_9011"
+needs = "person:n141800"
+optional = true
+until = "charm"
+done = [12059262]
+hint.ru = "Она стоит у кокона после победы над Могом. Для пути в Царство Теней нужна ещё победа над Раданом."
+hint.en = "She stands by the cocoon once Mohg is beaten. The way to the Realm of Shadow also needs Radahn beaten."
+
+[[step]]
+id = "leda.highroad"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9002"
+needs = "person:n141800"
+optional = true
+until = "charm"
+done = [2048459255, 2048459257, 2048459280, 2048459281]
+after = ["leda.mohg"]
+hint.ru = "Крест у дороги. Расспроси её о спутниках."
+hint.en = "The Highroad Cross. Ask her about her companions."
+
+[[step]]
+id = "leda.charm"
+do = "go"
+what.ru = "Подойти к Пристанищу Теней"
+what.en = "Approach the Shadow Keep"
+at = "grace:210002"
+done = [4927]
+after = ["leda.highroad"]
+hint.ru = "Подойди к крепости с любой стороны. Все спутники Леды изменятся, поэтому сначала закончи дела с Муром и Тиолье."
+hint.en = "Approach the keep from any side. All of Leda's companions change after this, so finish your business with Moore and Thiollier first."
+
+[[step]]
+id = "leda.suspect"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9002"
+needs = "person:n141800"
+optional = true
+until = "battle"
+done = [2048459260, 2048459258]
+requires = ["leda.charm"]
+hint.ru = "Леда ищет предателя. Можно назвать Роговеста или Тиолье, а можно промолчать."
+hint.en = "Leda is looking for a traitor. You may name the Hornsent or Thiollier, or say nothing."
+
+[[step]]
+id = "leda.hunt"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9002"
+needs = "person:n141800"
+optional = true
+until = "messmer"
+done = [2048459261, 2048459262, 2048459282]
+requires = ["leda.suspect"]
+after = ["hornsent.revenge"]
+hint.ru = "Поговори с Роговестом о мести и вернись: Леда решит идти за ним."
+hint.en = "Talk to the Hornsent about his revenge and come back: Leda decides to go after him."
+
+[[step]]
+id = "leda.hornsent"
+do = "go"
+what.ru = "Помочь Леде против Роговеста"
+what.en = "Help Leda against the Hornsent"
+at = "enemy:m21_00_00_00:c0000_9026"
+optional = true
+fork = "leda"
+until = "messmer"
+done = [7623]
+requires = ["leda.hunt"]
+hint.ru = "У лодок в крепости два знака. Золотой: ты за Леду, и Роговест погибнет."
+hint.en = "There are two signs by the boats in the keep. This one puts you on Leda's side, and the Hornsent dies."
+
+[[step]]
+id = "leda.betray"
+do = "go"
+what.ru = "Помочь Роговесту против Леды"
+what.en = "Help the Hornsent against Leda"
+at = "enemy:m21_00_00_00:c0000_9026"
+optional = true
+fork = "leda"
+until = "messmer"
+done = [7624]
+requires = ["leda.charm"]
+after = ["leda.hunt"]
+hint.ru = "Второй знак там же: ты за Роговеста. Леда вернётся только в Энир-Илиме."
+hint.en = "The other sign in the same place puts you on the Hornsent's side. Leda returns only in Enir-Ilim."
+
+[[step]]
+id = "leda.thanks"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9002"
+needs = "person:n141800"
+optional = true
+until = "battle"
+done = [2048459269]
+requires = ["leda.hornsent"]
+hint.ru = "Она вернулась к Кресту у дороги."
+hint.en = "She is back at the Highroad Cross."
+
+[[step]]
+id = "leda.ansbach"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9002"
+needs = "person:n141800"
+optional = true
+until = "battle"
+done = [2048459267, 2048459268, 2048459294]
+requires = ["leda.suspect"]
+after = ["leda.thanks"]
+hint.ru = "После Мессмера и свитка Ансбаха она заподозрит и его. Выбор между ними есть в квесте Ансбаха."
+hint.en = "After Messmer and Ansbach's scroll she suspects him too. The choice between them is in Ansbach's quest."
+
+[[step]]
+id = "leda.battle"
+do = "kill"
+at = "boss:20010850"
+done = [7625, 20010850]
+after = ["leda.charm", "leda.ansbach"]
+hint.ru = "Леда и те, кто на её стороне. Перед боем можно призвать тех, кому ты помог."
+hint.en = "Leda and those who stand with her. Before the fight you can summon those you have helped."
+
+[[step]]
+id = "leda.armor"
+do = "take"
+item = "Leda's Armor"
+at = "lot:105940:m20_01_00_00:AEG099_990_9007"
+done = [400598]
+requires = ["leda.battle"]
+hint.ru = "Лежит там, где был бой."
+hint.en = "It lies where the fight took place."
+
+[[step]]
+id = "leda.talisman"
+do = "take"
+item = "Lacerating Crossed-Tree"
+at = "lot:105900:m61_48_45_00:AEG099_990_9001"
+optional = true
+done = [400590]
+requires = ["leda.hornsent"]
+after = ["leda.armor"]
+hint.ru = "Награда за помощь против Роговеста. Появится у Креста у дороги, когда Леда оттуда уйдёт."
+hint.en = "The reward for helping against the Hornsent. It appears at the Highroad Cross once Leda has left."
+
+# --- Hornsent ---
+
+[[quest]]
+id = "hornsent"
+dlc = true
+person = "person:n141400"
+steps = [
+    "hornsent.cross", "hornsent.stew", "hornsent.highroad", "leda.charm", "hornsent.revenge", "leda.betray",
+    "hornsent.messmer", "hornsent.after", "hornsent.invasion", "leda.battle", "hornsent.falx",
+]
+
+[[step]]
+id = "hornsent.cross"
+do = "talk"
+at = "npc:m61_46_42_00:c0000_9000"
+needs = "person:n141400"
+optional = true
+until = "altus_shadow"
+done = [2046429205, 2046429207, 2046429210, 2046429211]
+hint.ru = "Крест у трёх дорог. Он даёт карту с крестами Микеллы."
+hint.en = "The Three-Path Cross. He gives you a map of Miquella's crosses."
+
+[[step]]
+id = "hornsent.stew"
+do = "bring"
+item = "Scorpion Stew"
+from = "lot:107210:m20_00_00_00:AEG099_990_9000"
+at = "npc:m61_46_42_00:c0000_9000"
+needs = "person:n141400"
+optional = true
+until = "altus_shadow"
+done = [2046429221]
+after = ["hornsent.cross"]
+hint.ru = "Угости похлёбкой, пока он стоит здесь: в ответ отдаст Лик великана печи."
+hint.en = "Share the stew while he is still here: he gives you a Furnace Visage in return."
+
+[[step]]
+id = "hornsent.highroad"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9000"
+needs = "person:n141400"
+optional = true
+until = "charm"
+done = [2048459205, 2048459206, 2048459207, 2048459208]
+after = ["hornsent.cross"]
+hint.ru = "После Релланы он у Креста у дороги, с новой картой."
+hint.en = "After Rellana he is at the Highroad Cross with a new map."
+
+[[step]]
+id = "hornsent.revenge"
+do = "talk"
+at = "npc:m61_48_45_00:c0000_9000"
+needs = "person:n141400"
+until = "messmer"
+done = [2048459210, 2048459211, 2048459212, 2048459219]
+requires = ["leda.charm"]
+after = ["hornsent.highroad"]
+hint.ru = "Чары спали, и он хочет отомстить Мессмеру. Без этого разговора его не будет у арены."
+hint.en = "The charm is gone and he wants revenge on Messmer. Without this talk he will not be at the arena."
+
+[[step]]
+id = "hornsent.messmer"
+do = "kill"
+at = "boss:21010800"
+done = [9146, 21010800]
+after = ["hornsent.revenge", "leda.betray"]
+hint.ru = "Призови Роговеста знаком у входа. Тогда в Энир-Илиме он не выйдет против тебя."
+hint.en = "Summon the Hornsent with the sign at the entrance. Then he will not stand against you in Enir-Ilim."
+
+[[step]]
+id = "hornsent.after"
+do = "talk"
+at = "npc:m21_01_00_00:c0000_9021"
+needs = "person:n141400"
+optional = true
+until = "battle"
+done = [21019207, 21019208, 21019210, 21019211]
+requires = ["hornsent.messmer"]
+hint.ru = "Он остался в покоях Мессмера. Обычно туда нужно вернуться через место благодати."
+hint.en = "He stays in Messmer's chamber. You may need to rest at a grace and come back."
+
+[[step]]
+id = "hornsent.invasion"
+do = "kill"
+at = "invasion:2044460180"
+optional = true
+done = [2044460180]
+requires = ["hornsent.after"]
+hint.ru = "После этого разговора он нападёт в Древних руинах Рауха и там же оставит меч."
+hint.en = "After that talk he invades in the Ancient Ruins of Rauh and leaves his sword there."
+
+[[step]]
+id = "hornsent.falx"
+do = "take"
+item = "Falx"
+at = "lot:116100:m20_01_00_00:AEG099_990_9002"
+done = [400614]
+after = ["leda.battle", "hornsent.invasion"]
+hint.ru = "Лежит после боя, если Роговест был среди врагов. Иначе меч достаётся там, где он погиб раньше: в крепости или в Раухе."
+hint.en = "Left after the fight if the Hornsent was among the enemies. Otherwise you get the sword where he died earlier: in the keep or in Rauh."
+
+# --- Freyja ---
+
+[[quest]]
+id = "freyja"
+dlc = true
+person = "person:4420"
+steps = [
+    "freyja.cross", "leda.charm", "freyja.leave", "ansbach.keep", "ansbach.freyja", "ansbach.scroll",
+    "ansbach.told", "ansbach.rite", "ansbach.letter", "ansbach.deliver", "freyja.shield", "leda.battle",
+    "freyja.gear",
+]
+
+[[step]]
+id = "freyja.cross"
+do = "talk"
+at = "npc:m61_46_42_00:c0000_9002"
+needs = "person:4420"
+optional = true
+until = "charm"
+done = [2046429355, 2046429356, 2046429360, 2046429371]
+hint.ru = "Крест у трёх дорог."
+hint.en = "The Three-Path Cross."
+
+[[step]]
+id = "freyja.leave"
+do = "talk"
+at = "npc:m61_46_42_00:c0000_9002"
+needs = "person:4420"
+optional = true
+until = "battle"
+done = [2046429365, 2046429366, 2046429378, 21019360]
+requires = ["leda.charm"]
+after = ["freyja.cross"]
+hint.ru = "Она скажет, что хочет побыть одна, и уйдёт в Хранилище. Если её тут нет, ищи сразу на седьмом этаже."
+hint.en = "She says she needs time alone and leaves for the storehouse. If she is not here, look on the seventh floor."
+
+[[step]]
+id = "freyja.shield"
+do = "take"
+item = "Golden Lion Shield"
+at = "lot:106000:m21_01_00_00:c0000_9023"
+needs = "person:4420"
+until = "battle"
+done = [400600]
+requires = ["ansbach.deliver"]
+hint.ru = "Благодарность за письмо. Поговори с ней, пока не отдаст."
+hint.en = "Her thanks for the letter. Keep talking until she hands it over."
+
+[[step]]
+id = "freyja.gear"
+do = "take"
+item = "Freyja's Greatsword"
+at = "lot:116000:m20_01_00_00:c0000_9019"
+done = [400602]
+requires = ["leda.battle"]
+after = ["freyja.shield"]
+hint.ru = "Фрейя сражается на стороне Леды. Доспех останется после боя."
+hint.en = "Freyja fights on Leda's side. Her set is left after the fight."
+
+# --- Moore ---
+
+[[quest]]
+id = "moore"
+dlc = true
+person = "person:4380"
+steps = [
+    "moore.cross", "moore.syrup", "moore.book", "leda.charm", "moore.choice", "leda.battle", "moore.bell",
+]
+
+[[step]]
+id = "moore.cross"
+do = "talk"
+at = "npc:m61_45_42_00:c0000_9002"
+needs = "person:4380"
+optional = true
+until = "charm"
+done = [2045429255, 2045429256, 2045429267]
+hint.ru = "Крест у главных ворот, рядом с Ансбахом."
+hint.en = "The Main Gate Cross, next to Ansbach."
+
+[[step]]
+id = "moore.syrup"
+do = "take"
+item = "Black Syrup"
+at = "lot:106410:m61_45_42_00:c0000_9002"
+needs = "person:4380"
+optional = true
+until = "charm"
+done = [400642]
+after = ["moore.cross"]
+hint.ru = "Сначала поговори с Тиолье у Креста у дороги с колоннами, потом спроси Мура о нём."
+hint.en = "First talk to Thiollier at the Pillar Path Cross, then ask Moore about him."
+
+[[step]]
+id = "moore.book"
+do = "take"
+item = "Forager Brood Cookbook [7]"
+at = "lot:106400:m61_45_42_00:c0000_9002"
+needs = "person:4380"
+optional = true
+until = "charm"
+done = [68830]
+after = ["moore.cross"]
+hint.ru = "Собери шесть справочников у мирных собирателей и расскажи Муру. Самих собирателей не трогай: за них он нападёт."
+hint.en = "Collect six cookbooks from the peaceful foragers and tell Moore. Do not hurt the foragers: he attacks you for them."
+
+[[step]]
+id = "moore.choice"
+do = "talk"
+at = "npc:m61_45_42_00:c0000_9002"
+needs = "person:4380"
+until = "battle"
+done = [2045429264, 2045429265, 2045429266, 4895]
+requires = ["leda.charm"]
+after = ["moore.syrup"]
+hint.ru = "Он спросит, что ему делать. Посоветуешь оставить всё позади: встретишь его врагом в Энир-Илиме. Посоветуешь грустить: он умрёт у Храма священного похода. Его товары потом есть у служанок-близнецов по сфере."
+hint.en = "He asks what he should do. Tell him to put it behind him and he fights you in Enir-Ilim. Tell him to stay sad and he dies by the Church of the Crusade. The twin husks sell his goods once they have his bell bearing."
+
+[[step]]
+id = "moore.bell"
+do = "take"
+item = "Moore's Bell Bearing"
+at = "lot:116400:m20_01_00_00:c0000_9017"
+done = [400644]
+requires = ["leda.battle"]
+after = ["moore.choice"]
+hint.ru = "Остаётся после боя, если он был среди врагов. Иначе ищи у его тела возле Храма священного похода."
+hint.en = "Left after the fight if he was among the enemies. Otherwise look by his body near the Church of the Crusade."
+
+# --- Dryleaf Dane ---
+
+[[quest]]
+id = "dane"
+dlc = true
+person = "person:n142500"
+steps = [
+    "dane.missive", "dane.duel", "dane.arts", "leda.battle", "dane.kick",
+]
+
+[[step]]
+id = "dane.missive"
+do = "take"
+item = "Monk's Missive"
+at = "lot:2048450510:m61_48_45_00:AEG099_090_9001"
+done = [2048457510]
+hint.ru = "Лежит у Креста у дороги. Вместе с посланием появится нужный жест."
+hint.en = "It lies at the Highroad Cross. The gesture you need comes with it."
+
+[[step]]
+id = "dane.duel"
+do = "kill"
+at = "npc:m61_49_44_00:c0000_9003"
+needs = "person:n142500"
+until = "battle"
+done = [2049440800]
+requires = ["dane.missive"]
+hint.ru = "Руины Мурта. Встань перед ним и сделай жест «Пусть победит лучший». Дейн бьётся голыми руками."
+hint.en = "Moorth Ruins. Stand in front of him and use the May the Best Win gesture. Dane fights with his bare hands."
+
+[[step]]
+id = "dane.arts"
+do = "take"
+item = "Dryleaf Arts"
+at = "lot:107300:m61_49_44_00:AEG099_990_9001"
+done = [400730]
+requires = ["dane.duel"]
+hint.ru = "Лежит на месте дуэли."
+hint.en = "It lies where you duelled."
+
+[[step]]
+id = "dane.kick"
+do = "take"
+item = "Dane's Footwork"
+at = "lot:107310:m20_01_00_00:AEG099_990_9009"
+done = [400732]
+requires = ["leda.battle"]
+after = ["dane.arts"]
+hint.ru = "Дейн всегда на стороне Леды. Талисман останется после боя."
+hint.en = "Dane always sides with Leda. His talisman is left after the fight."
+
+# --- Thiollier and Saint Trina ---
+
+[[quest]]
+id = "thiollier"
+dlc = true
+person = "person:4460"
+steps = [
+    "thiollier.meet", "moore.syrup", "thiollier.syrup", "leda.charm", "thiollier.south", "thiollier.knight",
+    "thiollier.nectar", "thiollier.words", "thiollier.again", "thiollier.fight", "thiollier.voice",
+    "leda.battle", "ansbach.consort", "thiollier.needle", "thiollier.blossom",
+]
+
+[event.thiollier_left]
+flags = [2048439205]
+ru = "уход Тиолье к святой Трине"
+en = "Thiollier leaving for St. Trina"
+
+[event.drake]
+flags = [2052400800]
+ru = "победа над драконом Зубатой горы"
+en = "beating the Jagged Peak Drake"
+
+[event.bayle]
+flags = [2054390800]
+ru = "победа над Бейлом"
+en = "beating Bayle"
+
+[[step]]
+id = "thiollier.meet"
+do = "talk"
+at = "npc:m61_48_43_00:c0000_9002"
+needs = "person:4460"
+optional = true
+until = "charm"
+done = [2048439215, 2048439216, 2048439219]
+hint.ru = "Крест у дороги с колоннами."
+hint.en = "The Pillar Path Cross."
+
+[[step]]
+id = "thiollier.syrup"
+do = "bring"
+item = "Black Syrup"
+from = "lot:106410:m61_45_42_00:c0000_9002"
+at = "npc:m61_48_43_00:c0000_9002"
+needs = "person:4460"
+optional = true
+until = "thiollier_left"
+done = [400630, 2048439217]
+requires = ["moore.syrup"]
+after = ["thiollier.meet"]
+hint.ru = "Отдай патоку, потом спроси о ней ещё раз и ещё: он отдаст снадобье. Оно нужно для жрицы драконьего причастия."
+hint.en = "Give him the syrup, then keep asking about it until he hands you the concoction. You need it for the Dragon Communion Priestess."
+
+[[step]]
+id = "thiollier.south"
+do = "talk"
+at = "npc:m61_48_43_00:c0000_9002"
+needs = "person:4460"
+until = "battle"
+done = [2048439205, 2048439225, 2048439226, 2048439230, 2048439235]
+requires = ["leda.charm"]
+after = ["thiollier.syrup"]
+hint.ru = "Когда чары спадут, он растеряется. Расскажи ему о святой Трине, и он уйдёт к ней."
+hint.en = "Once the charm breaks he is lost. Tell him about St. Trina and he goes to her."
+
+[[step]]
+id = "thiollier.knight"
+do = "kill"
+at = "boss:22000800"
+done = [22000800, 9148]
+hint.ru = "Каменный гроб: прыгай вниз от разлома на юге. За ним Фиолетовый сад."
+hint.en = "The Stone Coffin Fissure: jump down from the rift in the south. The Garden of Deep Purple is behind him."
+
+[[step]]
+id = "thiollier.nectar"
+do = "go"
+what.ru = "Пить нектар святой Трины"
+what.en = "Drink St. Trina's nectar"
+at = "npc:m22_00_00_00:c5330_9000"
+done = [22009255]
+requires = ["thiollier.knight"]
+hint.ru = "Пей нектар, пока она не заговорит. Каждый раз ты умираешь, нужно раза четыре."
+hint.en = "Drink the nectar until she speaks. You die every time, and it takes about four tries."
+
+[[step]]
+id = "thiollier.words"
+do = "talk"
+at = "npc:m22_00_00_00:c0000_9005"
+needs = "person:4460"
+until = "battle"
+done = [22009221]
+requires = ["thiollier.south", "thiollier.nectar"]
+hint.ru = "Передай ему слова Трины."
+hint.en = "Pass on Trina's words."
+
+[[step]]
+id = "thiollier.again"
+do = "talk"
+at = "npc:m22_00_00_00:c0000_9005"
+needs = "person:4460"
+until = "battle"
+done = [22009222]
+requires = ["thiollier.words"]
+hint.ru = "Скажи ещё раз, даже если он просит перестать."
+hint.en = "Say it once more, even if he asks you to stop."
+
+[[step]]
+id = "thiollier.fight"
+do = "kill"
+at = "enemy:m22_00_00_00:c0000_9006"
+until = "battle"
+done = [400632, 22000496]
+requires = ["thiollier.again"]
+hint.ru = "Выпей нектар ещё раз: он нападёт. После боя получишь талисман."
+hint.en = "Drink the nectar once more: he attacks you. You get a talisman after the fight."
+
+[[step]]
+id = "thiollier.voice"
+do = "talk"
+at = "npc:m22_00_00_00:c0000_9005"
+needs = "person:4460"
+until = "battle"
+done = [22009237, 22009231]
+requires = ["thiollier.fight"]
+hint.ru = "Он уже рядом с Триной. Поговори до конца, тогда его можно будет призвать."
+hint.en = "He is now by Trina's side. Talk to him to the end, then you can summon him."
+
+[[step]]
+id = "thiollier.needle"
+do = "take"
+item = "Thiollier's Hidden Needle"
+at = "lot:106320:m20_01_00_00:AEG099_990_9008"
+done = [400634]
+requires = ["thiollier.voice", "ansbach.consort"]
+after = ["leda.battle"]
+hint.ru = "Его вещи останутся у врат после победы над Раданом и Микеллой, если он был с тобой."
+hint.en = "His belongings are left by the gate after Radahn and Miquella are beaten, if he was with you."
+
+[[step]]
+id = "thiollier.blossom"
+do = "take"
+item = "St. Trina's Blossom"
+at = "lot:107400:m22_00_00_00:AEG099_990_9000"
+done = [400740]
+requires = ["ansbach.consort"]
+after = ["thiollier.needle"]
+hint.ru = "После финального боя вернись туда, где была Трина."
+hint.en = "After the final battle come back to where Trina was."
+
+# --- Ymir, Jolán and Anna ---
+
+[[quest]]
+id = "ymir"
+dlc = true
+person = "person:4500"
+steps = [
+    "ymir.meet", "ymir.rhia", "ymir.second", "ymir.dheo", "ymir.third", "ymir.anna", "ymir.metyr",
+    "ymir.battle", "ymir.grace", "ymir.occultation", "ymir.sword",
+]
+
+[[step]]
+id = "ymir.meet"
+do = "take"
+item = "Hole-Laden Necklace"
+at = "lot:106600:m61_51_45_00:c0000_9004"
+needs = "person:4500"
+done = [400660]
+hint.ru = "Собор Манус Метир. Поговори с графом до конца: он даст ожерелье и карту."
+hint.en = "The Cathedral of Manus Metyr. Talk to the count to the end: he gives you a necklace and a map."
+
+[[step]]
+id = "ymir.rhia"
+do = "go"
+what.ru = "Позвонить в колокол в руинах Рии"
+what.en = "Sound the bell in the Finger Ruins of Rhia"
+at = "place:68504000"
+done = [2050400600]
+requires = ["ymir.meet"]
+hint.ru = "Колокол висит посреди руин на южном берегу. Подойди к нему и подуй."
+hint.en = "The bell hangs in the middle of the ruins on the southern shore. Walk up and blow into it."
+
+[[step]]
+id = "ymir.second"
+do = "take"
+item = "Ruins Map (2nd)"
+at = "lot:106610:m61_51_45_00:c0000_9004"
+needs = "person:4500"
+done = [400661]
+requires = ["ymir.rhia"]
+hint.ru = "Вернись к графу за второй картой."
+hint.en = "Return to the count for the second map."
+
+[[step]]
+id = "ymir.dheo"
+do = "go"
+what.ru = "Позвонить в колокол в руинах Део"
+what.en = "Sound the bell in the Finger Ruins of Dheo"
+at = "place:69534600"
+done = [2053460600]
+requires = ["ymir.second"]
+hint.ru = "Туда ведёт тайный ход из Пристанища Теней: через утопленный округ, потом сделай перед статуей Марики жест «О матерь»."
+hint.en = "The way there is a secret passage from the Shadow Keep: through the drained district, then use the O Mother gesture before Marika's statue."
+
+[[step]]
+id = "ymir.third"
+do = "take"
+item = "Ruins Map (3rd)"
+at = "lot:106620:m61_51_45_00:c0000_9004"
+needs = "person:4500"
+done = [400662]
+requires = ["ymir.dheo"]
+hint.ru = "Третья карта покажет то же место, где стоит собор."
+hint.en = "The third map shows the very place where the cathedral stands."
+
+[[step]]
+id = "ymir.anna"
+do = "kill"
+at = "invasion:2051450180"
+optional = true
+done = [2051450180]
+requires = ["ymir.third"]
+hint.ru = "Перезайди: графа не будет, под его креслом ход вниз. Там нападёт Анна."
+hint.en = "Reload: the count is gone and there is a way down under his seat. Anna invades you there."
+
+[[step]]
+id = "ymir.metyr"
+do = "kill"
+at = "boss:25000800"
+done = [25000800, 2051459725]
+requires = ["ymir.third"]
+after = ["ymir.anna"]
+hint.ru = "Позвони в третий колокол внизу и окажешься у Матери Пальцев."
+hint.en = "Sound the third bell below and you are taken to the Mother of Fingers."
+
+[[step]]
+id = "ymir.battle"
+do = "kill"
+at = "boss:2051450720"
+done = [2051450800]
+requires = ["ymir.metyr"]
+hint.ru = "Вернись в собор. Сначала нападёт Йолана, потом граф. Радужку можно найти заранее."
+hint.en = "Return to the cathedral. Jolán attacks first, then the count. You can find an iris beforehand."
+
+[[step]]
+id = "ymir.grace"
+do = "bring"
+item = "Iris of Grace"
+from = "lot:21020040:m21_02_00_00:AEG099_990_9004"
+at = "npc:m61_51_45_00:c0000_9001"
+needs = "person:n140900"
+ends = true
+fork = "jolan"
+done = [2051459747, 400670]
+requires = ["ymir.battle"]
+hint.ru = "Йолана лежит в соборе. С этой радужкой она станет духом-помощником."
+hint.en = "Jolán lies in the cathedral. With this iris she becomes a spirit ash."
+
+[[step]]
+id = "ymir.occultation"
+do = "bring"
+item = "Iris of Occultation"
+from = "enemy:m61_49_43_00:c5980_9001"
+at = "npc:m61_51_45_00:c0000_9001"
+needs = "person:n140900"
+optional = true
+fork = "jolan"
+done = [2051459748]
+requires = ["ymir.battle"]
+hint.ru = "Другой конец: она умрёт и оставит меч."
+hint.en = "The other end: she dies and leaves her sword."
+
+[[step]]
+id = "ymir.sword"
+do = "take"
+item = "Sword of Night"
+at = "lot:106710:m61_51_45_00:AEG099_990_9000"
+optional = true
+done = [400671]
+requires = ["ymir.occultation"]
+hint.ru = "Лежит там, где она умерла."
+hint.en = "It lies where she died."
+
+# --- Igon ---
+
+[[quest]]
+id = "igon"
+dlc = true
+person = "person:4260"
+steps = [
+    "igon.road", "igon.drake", "igon.finger", "igon.bayle", "igon.gear",
+]
+
+[[step]]
+id = "igon.road"
+do = "talk"
+at = "npc:m61_48_42_00:c0000_9000"
+needs = "person:4260"
+optional = true
+until = "drake"
+done = [2048429209, 2048429219, 2048429220]
+hint.ru = "Лежит у дороги с колоннами и проклинает Бейла."
+hint.en = "He lies by the pillar path and curses Bayle."
+
+[[step]]
+id = "igon.drake"
+do = "kill"
+at = "boss:2052400800"
+done = [2052400800]
+after = ["igon.road"]
+hint.ru = "Зубатая гора. После победы Игон перебирается сюда."
+hint.en = "The Jagged Peak. Igon moves here once it is beaten."
+
+[[step]]
+id = "igon.finger"
+do = "take"
+item = "Igon's Furled Finger"
+at = "lot:107100:m61_52_40_00:c0000_9000"
+needs = "person:4260"
+until = "bayle"
+done = [400710, 2052409209]
+requires = ["igon.drake"]
+hint.ru = "Поговори с ним до конца: с этим пальцем его можно призвать против Бейла."
+hint.en = "Talk to him to the end: with this finger you can summon him against Bayle."
+
+[[step]]
+id = "igon.bayle"
+do = "kill"
+at = "boss:2054390800"
+done = [2054390800]
+after = ["igon.finger"]
+hint.ru = "Вершина Зубатой горы. Призови Игона золотым знаком на арене."
+hint.en = "The top of the Jagged Peak. Summon Igon with the golden sign in the arena."
+
+[[step]]
+id = "igon.gear"
+do = "take"
+item = "Igon's Greatbow"
+at = "lot:107110:m61_52_40_00:AEG099_990_9000"
+done = [400711, 400712, 400714]
+requires = ["igon.bayle"]
+hint.ru = "Вернись туда, где он сидел: там его лук и доспех."
+hint.en = "Go back to where he sat: his bow and armour are there."
+
+# --- Dragon Communion Priestess ---
+
+[[quest]]
+id = "florissax"
+dlc = true
+person = "person:n140600"
+steps = [
+    "florissax.meet", "florissax.blessing", "moore.syrup", "thiollier.syrup", "florissax.potion",
+    "igon.bayle", "florissax.bolt", "florissax.lord", "florissax.heart",
+]
+
+[[step]]
+id = "florissax.meet"
+do = "talk"
+at = "npc:m61_49_39_00:c0000_9000"
+needs = "person:n140600"
+done = [2049399706, 2049399707]
+hint.ru = "Великий алтарь драконьего причастия на юге."
+hint.en = "The Grand Altar of Dragon Communion in the south."
+
+[[step]]
+id = "florissax.blessing"
+do = "talk"
+at = "npc:m61_49_39_00:c0000_9000"
+needs = "person:n140600"
+optional = true
+until = "bayle"
+done = [2049399728]
+requires = ["florissax.meet"]
+hint.ru = "Прими драконье благословение. После этого она со временем начнёт спать по ночам, а без сна снадобье не дать."
+hint.en = "Accept the dragon blessing. After that she starts sleeping at night, and you can only give the concoction while she sleeps."
+
+[[step]]
+id = "florissax.potion"
+do = "bring"
+item = "Thiollier's Concoction"
+from = "lot:106300:m61_48_43_00:c0000_9002"
+at = "npc:m61_49_39_00:c0000_9000"
+needs = "person:n140600"
+optional = true
+fork = "florissax"
+until = "bayle"
+done = [2049399722]
+requires = ["thiollier.syrup", "florissax.blessing"]
+hint.ru = "Приди ночью, когда она спит. Ночь можно выбрать у места благодати подальше от алтаря. Успей до победы над Бейлом."
+hint.en = "Come at night while she sleeps. Choose nightfall at a grace away from the altar. Do it before you beat Bayle."
+
+[[step]]
+id = "florissax.bolt"
+do = "take"
+item = "Dragonbolt of Florissax"
+at = "lot:107020:m61_49_39_00:c0000_9000"
+needs = "person:n140600"
+optional = true
+done = [400702]
+requires = ["florissax.potion", "igon.bayle"]
+hint.ru = "После победы над Бейлом поговори с ней: отдаст заклинание."
+hint.en = "Talk to her after Bayle is beaten: she gives you the incantation."
+
+[[step]]
+id = "florissax.lord"
+do = "talk"
+at = "npc:m61_49_39_00:c0000_9000"
+needs = "person:n140600"
+optional = true
+ends = true
+done = [400700, 2049399743]
+requires = ["florissax.bolt"]
+hint.ru = "Признайся, что подлил снадобье, потом назови себя её повелителем. Она станет духом-помощником."
+hint.en = "Admit that you gave her the concoction, then claim to be her lord. She becomes a spirit ash."
+
+[[step]]
+id = "florissax.heart"
+do = "take"
+item = "Priestess Heart"
+at = "lot:107030:m61_49_39_00:AEG099_990_9001"
+fork = "florissax"
+done = [400704]
+requires = ["igon.bayle"]
+hint.ru = "Другой конец: снадобья не давать и победить Бейла. На алтаре останутся молот и сердце."
+hint.en = "The other end: give no concoction and beat Bayle. The hammer and the heart are left at the altar."
+
+# --- Queelign ---
+
+[[quest]]
+id = "queelign"
+dlc = true
+person = "person:n141300"
+steps = [
+    "queelign.belurat", "queelign.church", "queelign.pray", "queelign.grace", "queelign.occultation",
+    "queelign.sword",
+]
+
+[[step]]
+id = "queelign.belurat"
+do = "kill"
+at = "invasion:20000180"
+done = [20000180]
+hint.ru = "Нападает в Белурате. После боя останется эмблема."
+hint.en = "He invades in Belurat and leaves an insignia behind."
+
+[[step]]
+id = "queelign.church"
+do = "kill"
+at = "invasion:2047460180"
+done = [2047460180]
+after = ["queelign.belurat"]
+hint.ru = "Второй раз нападает у Храма священного похода. С него ключ от комнаты для молитвы и пепел войны."
+hint.en = "He invades a second time by the Church of the Crusade. He drops the prayer room key and an ash of war."
+
+[[step]]
+id = "queelign.pray"
+do = "talk"
+at = "npc:m21_00_00_00:c0000_9021"
+needs = "person:n141300"
+done = [21009209]
+requires = ["queelign.church"]
+hint.ru = "Церковный округ Пристанища Теней: комната для молитвы, дверь открывает его ключ."
+hint.en = "The Church District of the Shadow Keep: the prayer room, opened with his key."
+
+[[step]]
+id = "queelign.grace"
+do = "bring"
+item = "Iris of Grace"
+from = "lot:21000800:m21_00_00_00:AEG099_990_9031"
+at = "npc:m21_00_00_00:c0000_9021"
+needs = "person:n141300"
+ends = true
+fork = "queelign"
+done = [400690, 21009206]
+requires = ["queelign.pray"]
+hint.ru = "Он станет духом-помощником."
+hint.en = "He becomes a spirit ash."
+
+[[step]]
+id = "queelign.occultation"
+do = "bring"
+item = "Iris of Occultation"
+from = "enemy:m21_00_00_00:c5960_9001"
+at = "npc:m21_00_00_00:c0000_9021"
+needs = "person:n141300"
+optional = true
+fork = "queelign"
+done = [21009207]
+requires = ["queelign.pray"]
+hint.ru = "Другой конец: он умрёт и оставит двуручник."
+hint.en = "The other end: he dies and leaves his greatsword."
+
+[[step]]
+id = "queelign.sword"
+do = "take"
+item = "Queelign's Greatsword"
+at = "lot:106910:m21_00_00_00:AEG099_990_9030"
+optional = true
+done = [400692]
+requires = ["queelign.occultation"]
+hint.ru = "Лежит на том же месте."
+hint.en = "It lies in the same place."
+
+# --- Hornsent Grandam ---
+
+[[quest]]
+id = "grandam"
+dlc = true
+person = "person:4480"
+steps = [
+    "grandam.key", "grandam.lion", "grandam.head", "grandam.spirit", "grandam.stew", "hornsent.messmer",
+    "grandam.gourmet",
+]
+
+[[step]]
+id = "grandam.key"
+do = "take"
+item = "Storeroom Key"
+at = "lot:20000480:m20_00_00_00:AEG463_625_9048"
+done = [20007480]
+hint.ru = "Белурат. Открывает комнату старухи у малого алтаря."
+hint.en = "Belurat. It opens the old woman's room by the small altar."
+
+[[step]]
+id = "grandam.lion"
+do = "kill"
+at = "boss:20000800"
+done = [20000800, 9140]
+hint.ru = "Без победы над ним голову зверя не получить."
+hint.en = "You cannot get the beast head without beating it."
+
+[[step]]
+id = "grandam.head"
+do = "take"
+item = "Divine Beast Head"
+at = "lot:20000810:m20_00_00_00:AEG099_990_9007"
+done = [20007810]
+requires = ["grandam.lion"]
+hint.ru = "Лежит на арене после боя."
+hint.en = "It lies in the arena after the fight."
+
+[[step]]
+id = "grandam.spirit"
+do = "talk"
+at = "npc:m20_00_00_00:c5910_9000"
+needs = "person:4480"
+until = "messmer"
+done = [400721, 20009263, 20009264]
+requires = ["grandam.key", "grandam.head"]
+hint.ru = "Надень голову зверя и поговори: она отдаст заклинание."
+hint.en = "Wear the beast head and talk to her: she gives you an incantation."
+
+[[step]]
+id = "grandam.stew"
+do = "talk"
+at = "npc:m20_00_00_00:c5910_9000"
+needs = "person:4480"
+optional = true
+until = "messmer"
+done = [20009265, 20009266, 20009267, 20009269]
+requires = ["grandam.spirit"]
+hint.ru = "Перезайди и поговори снова с головой на плечах: угостит похлёбкой. Её можно отнести Роговесту."
+hint.en = "Reload and talk again with the head on: she shares her stew. You can take it to the Hornsent."
+
+[[step]]
+id = "grandam.gourmet"
+do = "take"
+item = "Gourmet Scorpion Stew"
+at = "lot:107220:m20_00_00_00:c5910_9000"
+needs = "person:4480"
+done = [400722, 400723, 20009272]
+requires = ["grandam.spirit", "hornsent.messmer"]
+after = ["grandam.stew"]
+hint.ru = "После Мессмера снова приди в голове зверя."
+hint.en = "After Messmer come again wearing the beast head."

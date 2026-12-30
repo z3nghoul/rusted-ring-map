@@ -1,0 +1,42 @@
+# Legendary items of the base game, the four lists from the achievements.
+# Names are English, as in the game files; the app finds where each one
+# is. Checked against the Fextralife wiki (Trophy and Achievement Guide).
+
+weapon = [
+    "Bolt of Gransax",
+    "Dark Moon Greatsword",
+    "Devourer's Scepter",
+    "Eclipse Shotel",
+    "Golden Order Greatsword",
+    "Grafted Blade Greatsword",
+    "Marais Executioner's Sword",
+    "Ruins Greatsword",
+    "Sword of Night and Flame",
+]
+talisman = [
+    "Dragoncrest Greatshield Talisman",
+    "Erdtree's Favor +2",
+    "Godfrey Icon",
+    "Marika's Soreseal",
+    "Moon of Nokstella",
+    "Old Lord's Talisman",
+    "Radagon Icon",
+    "Radagon's Soreseal",
+]
+magic = [
+    "Comet Azur",
+    "Elden Stars",
+    "Flame of the Fell God",
+    "Founding Rain of Stars",
+    "Greyoll's Roar",
+    "Ranni's Dark Moon",
+    "Stars of Ruin",
+]
+spirit_ashes = [
+    "Ancient Dragon Knight Kristoff",
+    "Black Knife Tiche",
+    "Cleanrot Knight Finlay",
+    "Lhutel the Headless",
+    "Mimic Tear Ashes",
+    "Redmane Knight Ogha",
+]

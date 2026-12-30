@@ -1,0 +1,560 @@
+# Rough marker counts to check against. Not the source of truth: the game files
+# decide. Numbers: a user's screenshot, base game map. The grouping is ours.
+# Names live in `locales/`. The DLC isn't counted. Categories for which nothing
+# is extracted from the game files (portals, lifts and others) aren't here.
+
+[[category]]
+id = "divine_tower"
+group = "places"
+expected = 6
+icon = "map/23"
+color = "b9a57a"
+
+[[category]]
+id = "dungeon"
+group = "places"
+expected = 53
+icon = "map/13"
+color = "8a8f99"
+
+[[category]]
+id = "legacy_dungeon"
+group = "places"
+expected = 7
+icon = "map/10"
+color = "7a4bb0"
+
+[[category]]
+id = "evergaol"
+group = "places"
+expected = 11
+icon = "map/09"
+color = "7fa6c9"
+
+[[category]]
+id = "minor_erdtree"
+group = "places"
+expected = 11
+icon = "map/30"
+color = "9ccc65"
+
+[[category]]
+id = "landmark"
+group = "places"
+expected = 131
+icon = "map/05"
+color = "c19a6b"
+
+[[category]]
+id = "site_of_grace"
+group = "travel"
+expected = 309
+icon = "map/01_Bonfire"
+color = "f2cf4a"
+
+[[category]]
+id = "martyr_effigy"
+group = "travel"
+expected = 156
+icon = "map/89"
+color = "9fd8e8"
+
+[[category]]
+id = "imp_seal_statue"
+group = "travel"
+expected = 38
+icon = "item/14830"
+color = "a5452f"
+
+[[category]]
+id = "golden_seed"
+group = "growth"
+expected = 42
+icon = "item/383"
+color = "1fae6e"
+
+[[category]]
+id = "sacred_tear"
+group = "growth"
+expected = 12
+icon = "item/384"
+color = "fff3d0"
+
+[[category]]
+id = "crystal_tear"
+group = "growth"
+expected = 32
+icon = "item/422"
+color = "45c4d6"
+
+[[category]]
+id = "memory_stone"
+group = "growth"
+expected = 8
+icon = "item/553"
+color = "6f7fe8"
+crop = [0.22, 0.36, 0.78, 1.0]
+gain = 1.15
+dark = true
+
+[[category]]
+id = "talisman_pouch"
+group = "growth"
+expected = 3
+icon = "item/554"
+color = "a9713f"
+
+[[category]]
+id = "whetblade"
+group = "growth"
+expected = 6
+icon = "item/3020"
+color = "c5ced8"
+
+[[category]]
+id = "great_rune"
+group = "growth"
+expected = 7
+icon = "item/3201"
+color = "8c3b1a"
+alpha = 1.4
+gain = 1.15
+dark = true
+
+[[category]]
+id = "mending_rune"
+group = "key"
+expected = 3
+icon = "item/3116"
+color = "f4f1e4"
+alpha = 1.4
+gain = 1.15
+dark = true
+
+[[category]]
+id = "larval_tear"
+group = "growth"
+expected = 17
+icon = "item/3864"
+color = "b8a6e0"
+
+[[category]]
+id = "dragon_heart"
+group = "growth"
+expected = 13
+icon = "item/3230"
+color = "c22a2a"
+
+[[category]]
+id = "scadutree_fragment"
+group = "growth"
+expected = 50
+icon = "item/3816"
+color = "b59a2e"
+
+[[category]]
+id = "revered_spirit_ash"
+group = "growth"
+expected = 25
+icon = "item/3817"
+color = "a9c8f0"
+alpha = 1.2
+gain = 1.15
+dark = true
+
+[[category]]
+id = "key_item"
+group = "key"
+expected = 71
+icon = "item/229"
+color = "795548"
+
+[[category]]
+id = "stonesword_key"
+group = "key"
+expected = 65
+icon = "item/228"
+color = "3949ab"
+
+[[category]]
+id = "map_fragment"
+group = "key"
+expected = 19
+icon = "item/261"
+color = "ede0b5"
+
+[[category]]
+id = "bell_bearing"
+group = "key"
+expected = 52
+icon = "item/3143"
+color = "6fb7b0"
+
+[[category]]
+id = "cookbook"
+group = "key"
+expected = 59
+icon = "item/3119"
+color = "7b3a12"
+
+[[category]]
+id = "spellbook"
+group = "key"
+expected = 11
+icon = "item/318"
+color = "5a6fd0"
+
+[[category]]
+id = "remembrance"
+group = "key"
+expected = 15
+icon = "item/170"
+color = "8e2457"
+
+[[category]]
+id = "painting"
+group = "key"
+expected = 7
+icon = "item/3208"
+color = "d0708a"
+
+[[category]]
+id = "deathroot"
+group = "key"
+expected = 9
+icon = "item/557"
+color = "6f8f4a"
+
+[[category]]
+id = "cracked_pot"
+group = "key"
+expected = 14
+icon = "item/504"
+color = "e8925f"
+
+[[category]]
+id = "ritual_pot"
+group = "key"
+expected = 9
+icon = "item/3010"
+color = "7a2f6b"
+
+[[category]]
+id = "perfume_bottle"
+group = "key"
+expected = 10
+icon = "item/443"
+color = "e39ac8"
+
+[[category]]
+id = "tool"
+group = "key"
+expected = 23
+icon = "item/259"
+color = "9aa0a6"
+
+[[category]]
+id = "golden_rune"
+group = "supplies"
+expected = 407
+icon = "item/155"
+color = "b7d433"
+alpha = 1.2
+gain = 1.15
+dark = true
+
+[[category]]
+id = "rune_arc"
+group = "supplies"
+expected = 63
+icon = "item/584"
+color = "f48fb1"
+alpha = 1.4
+gain = 1.15
+dark = true
+
+[[category]]
+id = "consumable"
+group = "supplies"
+expected = 255
+icon = "item/63"
+color = "d9a5a0"
+
+[[category]]
+id = "ammunition"
+group = "supplies"
+expected = 98
+icon = "item/17000"
+color = "a88f74"
+crop = [0.0, 0.0, 0.7, 0.7]
+alpha = 2.0
+gain = 1.3
+saturation = 1.25
+
+[[category]]
+id = "multiplayer_item"
+group = "supplies"
+expected = 34
+icon = "item/3"
+color = "b0508a"
+
+[[category]]
+id = "crimson_scarab"
+group = "supplies"
+expected = 40
+icon = "item/16"
+color = "e0352f"
+plate = ["3c0606", "c81e19"]
+gain = 1.45
+saturation = 1.5
+dark = true
+
+[[category]]
+id = "cerulean_scarab"
+group = "supplies"
+expected = 21
+icon = "item/20"
+color = "2f7de0"
+plate = ["05163e", "1e64e1"]
+gain = 1.45
+saturation = 1.5
+dark = true
+
+[[category]]
+id = "spirit_ashes"
+group = "supplies"
+expected = 65
+icon = "item/3092"
+color = "8fd0ff"
+
+[[category]]
+id = "gesture"
+group = "supplies"
+expected = 35
+icon = "menu/FL_Jesture"
+color = "e3b98f"
+gain = 1.35
+
+[[category]]
+id = "weapon"
+group = "gear"
+expected = 320
+icon = "item/12205"
+color = "d5dae0"
+
+[[category]]
+id = "shield"
+group = "gear"
+expected = 71
+icon = "item/12289"
+color = "b9803f"
+
+[[category]]
+id = "armor"
+group = "gear"
+expected = 168
+icon = "item/13000"
+color = "6d93b8"
+
+[[category]]
+id = "talisman"
+group = "gear"
+expected = 122
+icon = "item/18000"
+color = "e06aa8"
+
+[[category]]
+id = "ash_of_war"
+group = "gear"
+expected = 105
+icon = "menu/FL_Arts"
+color = "a1887f"
+gain = 1.35
+
+[[category]]
+id = "sorcery"
+group = "gear"
+expected = 73
+icon = "item/6033"
+color = "4a8cf0"
+
+[[category]]
+id = "incantation"
+group = "gear"
+expected = 101
+icon = "item/6063"
+color = "ff7b1c"
+
+[[category]]
+id = "steed_regalia"
+group = "gear"
+expected = 3
+icon = "item/3900"
+color = "7fc4c9"
+
+
+[[category]]
+id = "character"
+group = "people"
+expected = 108
+icon = "map/80"
+color = "d8c3a5"
+crop = [0.12, 0.12, 0.88, 0.88]
+round = true
+gain = 1.3
+
+[[category]]
+id = "merchant"
+group = "people"
+expected = 40
+icon = "menu/FL_BuySell"
+color = "4caf50"
+crop = [0.12, 0.12, 0.88, 0.88]
+round = true
+gain = 1.3
+
+[[category]]
+id = "summoning_sigil"
+group = "people"
+expected = 31
+icon = "map/Host"
+color = "ff7ad9"
+
+
+[[category]]
+id = "legendary_boss"
+group = "foes"
+expected = 16
+icon = "map/memo_20"
+color = "f2c230"
+style = "bone"
+ring = 0.2
+size = 1.35
+
+[[category]]
+id = "great_boss"
+group = "foes"
+expected = 14
+icon = "map/memo_20"
+color = "c9d1dc"
+style = "bone"
+ring = 0.17
+size = 1.18
+
+[[category]]
+id = "boss"
+group = "foes"
+expected = 140
+icon = "map/memo_20"
+color = "b5763a"
+style = "bone"
+ring = 0.17
+
+[[category]]
+id = "invasion"
+group = "foes"
+expected = 37
+icon = "map/Enemy_01"
+color = "e53935"
+style = "full"
+ring = 0.07
+gain = 1.1
+
+[[category]]
+id = "unique_enemy"
+group = "foes"
+expected = 146
+icon = "item/790"
+color = "c2185b"
+gain = 1.2
+dark = true
+
+
+[[category]]
+id = "smithing_stone"
+group = "materials"
+expected = 425
+icon = "item/2004"
+color = "b8a684"
+
+[[category]]
+id = "ancient_smithing_stone"
+group = "materials"
+expected = 21
+icon = "item/2008"
+color = "7b1fa2"
+
+[[category]]
+id = "glovewort"
+group = "materials"
+expected = 119
+icon = "item/2100"
+color = "9fc4ff"
+
+[[category]]
+id = "ghost_glovewort"
+group = "materials"
+expected = 10
+icon = "item/2116"
+color = "5fe0c8"
+
+[[category]]
+id = "great_glovewort"
+group = "materials"
+expected = 9
+icon = "item/2109"
+color = "b076f0"
+
+[[category]]
+id = "ruin_fragment"
+group = "materials"
+expected = 32
+icon = "item/523"
+color = "6e5a3c"
+
+[[category]]
+id = "miquellas_lily"
+group = "materials"
+expected = 70
+icon = "item/1039"
+color = "f0b070"
+
+[[category]]
+id = "trinas_lily"
+group = "materials"
+expected = 148
+icon = "item/1014"
+color = "8a7ae8"
+
+[[category]]
+id = "sacramental_bud"
+group = "materials"
+expected = 2
+icon = "item/1016"
+color = "d8455a"
+
+[[category]]
+id = "crafting_material"
+group = "materials"
+expected = 654
+icon = "item/1042"
+color = "8fcf3f"
+
+[[category]]
+id = "renewable"
+group = "materials"
+expected = 0
+icon = "item/531"
+color = "1f8f8f"
+
+
+[[category]]
+id = "puzzle"
+group = "world"
+expected = 9
+icon = "menu/FL_Sysytem"
+color = "a86fe0"
+crop = [0.12, 0.12, 0.88, 0.88]
+round = true
+gain = 1.3
+
