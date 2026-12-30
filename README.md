@@ -93,6 +93,9 @@ i don't think anyone should have to pay for a map like this. it should be made b
 the other reason is performance. an online map in a browser took up to 9% of my cpu and up to 1.5 gb of ram while i was
 just looking at it. elden ring is already heavy on the cpu and not well optimized, so on a weak pc that matters a lot.
 
+this map takes up to 10x less ram than an online one in a browser, and almost no cpu while you just look at it (0.1%
+against 3-8%).
+
 | | Rusted Ring Map | MapGenie | Fextralife |
 |---|---|---|---|
 | marking what you found | by itself, from the save | by hand | by hand |
