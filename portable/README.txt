@@ -11,7 +11,8 @@ Unpack the whole archive into a normal folder. Do not run the program from insid
 
 Run rusted-ring-map.exe. The first time it looks for the game through Steam. If it cannot find it,
 choose eldenring.exe yourself. It is usually in steamapps\common\ELDEN RING\Game.
-The program then prepares the map from the game files. This usually takes under a minute and about
+If the game is not on this PC, press "Import a map" and choose a ready map archive (.zip).
+Otherwise the program prepares the map from the game files. This usually takes under a minute and about
 350 MB. If you close the window too early, it starts over next time.
 
 The map can look empty at first, because regions you have not visited are hidden as spoilers.

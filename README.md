@@ -28,6 +28,9 @@
 link your character once and keep playing. every time the game saves, the map checks off the bosses, graces, items and
 quest steps you are done with. the map is built on your pc from your own copy of the game.
 
+**on console?** download the map data from [here](https://github.com/z3nghoul/rusted-ring-map-data) and import it on the
+first launch. you still need a windows pc for the app, and you tick things off by hand.
+
 <p align="center">
   <img src="assets/screenshots/map.webp" alt="the map of Limgrave with found and missing markers" width="100%">
 </p>
@@ -59,7 +62,7 @@ quest steps you are done with. the map is built on your pc from your own copy of
 
 ## ✦ quick start
 
-you need 64-bit windows 10 or 11, elden ring on the same pc and about 1 gb of free space.
+you need 64-bit windows 10 or 11, elden ring on the same pc (or the map data for console players) and about 1 gb of free space.
 
 1. grab the zip from [releases](https://github.com/z3nghoul/rusted-ring-map/releases) and unpack it
 2. run `rusted-ring-map.exe`. it finds the game through steam and prepares the map, usually in under a minute. if it can't find the game, show it `eldenring.exe`
@@ -70,7 +73,7 @@ the build is not signed, so windows may say it protected your pc. press **More i
 every release has its sha-256 next to the zip. to check that github built it from this code:
 
 ```sh
-gh attestation verify rusted-ring-map-0.1.0.zip --repo z3nghoul/rusted-ring-map
+gh attestation verify rusted-ring-map-0.1.1.zip --repo z3nghoul/rusted-ring-map
 ```
 
 <details>
@@ -170,8 +173,17 @@ outside ukraine pay a 2% fee.
 
 [polyform noncommercial 1.0.0](LICENSE): you can use, change and share the code, but not sell it.
 
-this is a fan project, not affiliated with or endorsed by fromsoftware, bandai namco or the rust foundation. elden ring
-and its content belong to their owners. there are no game files in this repository or in the zip.
-
 the gear in the icon is a modified [rust logo](https://rustfoundation.org/policy/rust-trademark-policy/) by the rust
 foundation, used under cc by. i removed the letter and added the rings.
+
+## ✦ rights and takedowns
+
+this is an unofficial fan project, not affiliated with or endorsed by fromsoftware, bandai namco or the rust foundation.
+elden ring, its names, art and everything else from the game belong to their owners, and i don't claim any of it.
+
+by default marker positions, names and pictures are read from your own copy of the game, on your pc. there are no game
+files in this repository or in the app's zip, only screenshots of the app in this readme. the app is free: no ads, no subscriptions, nothing
+to unlock, and donations give nothing extra.
+
+if you own the rights and something here bothers you, [open an issue](https://github.com/z3nghoul/rusted-ring-map/issues)
+with the work it is about, a link to the exact place and a way to reach you. i will remove what has to be removed.
