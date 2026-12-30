@@ -28,8 +28,12 @@
 link your character once and keep playing. every time the game saves, the map checks off the bosses, graces, items and
 quest steps you are done with. the map is built on your pc from your own copy of the game.
 
+---
+
 **on console?** download the map data from [here](https://github.com/z3nghoul/rusted-ring-map-data) and import it on the
 first launch. you still need a windows pc for the app, and you tick things off by hand.
+
+---
 
 <p align="center">
   <img src="assets/screenshots/map.webp" alt="the map of Limgrave with found and missing markers" width="100%">
