@@ -55,6 +55,10 @@ pub enum Reason {
     NoAccess,
     /// The game files aren't what we know, or are damaged.
     Game,
+    /// The imported archive isn't a map, or is damaged.
+    Archive,
+    /// The imported map was made for another version of the app.
+    Version,
 }
 
 #[derive(Debug)]
@@ -112,7 +116,7 @@ pub fn prepare(
     })?)
 }
 
-fn build(data: &Path, work: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+pub(crate) fn build(data: &Path, work: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     let [draft, previous, lock] = ["preparing", "previous", "lock"].map(|end| beside(data, end));
     // On first run the program's folder in AppData doesn't exist yet.
     if let Some(folder) = data.parent() {

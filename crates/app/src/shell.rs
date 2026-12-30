@@ -38,6 +38,8 @@ enum Content {
 enum Setup {
     /// The game wasn't found or the wrong folder was picked.
     NoGame(SharedString),
+    /// Unpacking a ready map.
+    Importing,
     /// Preparation steps and the index of the current one.
     Working(Vec<Step>, usize),
     Failed(Failure),
@@ -211,14 +213,48 @@ impl Shell {
                 .ok();
             }
             let done = work.await;
-            this.update_in(cx, |this, window, cx| match done {
-                Ok(()) => this.open_map(window, cx),
-                Err(failure) => {
-                    this.content = Content::Setup(Setup::Failed(failure));
-                    cx.notify();
-                }
-            })
-            .ok();
+            this.update_in(cx, |this, window, cx| this.finish(done, window, cx))
+                .ok();
+        }));
+    }
+
+    fn finish(&mut self, done: Result<(), Failure>, window: &mut Window, cx: &mut Context<Self>) {
+        match done {
+            Ok(()) => self.open_map(window, cx),
+            Err(failure) => {
+                self.content = Content::Setup(Setup::Failed(failure));
+                cx.notify();
+            }
+        }
+    }
+
+    fn choose_archive(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await
+                && let Some(archive) = paths.into_iter().next()
+            {
+                this.update_in(cx, |this, window, cx| this.import(archive, window, cx))
+                    .ok();
+            }
+        })
+        .detach();
+    }
+
+    fn import(&mut self, archive: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        self.content = Content::Setup(Setup::Importing);
+        cx.notify();
+        let data = self.data.clone();
+        let work = cx.background_spawn(async move { tracker_extract::import(&archive, &data) });
+        self.task = Some(cx.spawn_in(window, async move |this, cx| {
+            let done = work.await;
+            this.update_in(cx, |this, window, cx| this.finish(done, window, cx))
+                .ok();
         }));
     }
 
@@ -263,6 +299,9 @@ impl Shell {
         let choose = ui::button("choose")
             .label(t!("setup.choose"))
             .on_click(Self::act(Self::choose_game, cx));
+        let import = ui::button("import")
+            .label(t!("setup.import"))
+            .on_click(Self::act(Self::choose_archive, cx));
         let back = self.has_map().then(|| {
             ui::button("back")
                 .label(t!("setup.back"))
@@ -284,7 +323,9 @@ impl Shell {
         let screen = match setup {
             Setup::NoGame(why) => screen
                 .child(text(why.clone()))
-                .child(buttons.child(choose.primary()).children(back)),
+                .child(ui::small(t!("setup.import_hint"), cx).mt(px(10.)))
+                .child(buttons.child(choose.primary()).child(import).children(back)),
+            Setup::Importing => screen.child(text(t!("setup.importing"))),
             Setup::Working(steps, done) => {
                 let (done, total) = (*done, steps.len());
                 let name = match steps[done] {
@@ -310,15 +351,26 @@ impl Shell {
                     Reason::NoSpace => t!("setup.failed.space"),
                     Reason::NoAccess => t!("setup.failed.access"),
                     Reason::Game => t!("setup.failed.game"),
+                    Reason::Archive => t!("setup.failed.archive"),
+                    Reason::Version => t!("setup.failed.version"),
                 };
-                let retry = ui::button("retry")
-                    .primary()
-                    .label(t!("setup.retry"))
-                    .on_click(Self::act(Self::prepare, cx));
+                // Without the game only an import could have failed.
+                let retry = self.game.is_some().then(|| {
+                    ui::button("retry")
+                        .primary()
+                        .label(t!("setup.retry"))
+                        .on_click(Self::act(Self::prepare, cx))
+                });
                 screen
                     .child(text(why))
                     .child(ui::small(failure.detail.clone(), cx).mt(px(10.)))
-                    .child(buttons.child(retry).child(choose).children(back))
+                    .child(
+                        buttons
+                            .children(retry)
+                            .child(choose)
+                            .child(import)
+                            .children(back),
+                    )
             }
         };
         div()

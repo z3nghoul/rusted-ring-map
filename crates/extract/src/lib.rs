@@ -9,6 +9,7 @@ mod flags;
 mod formats;
 mod graces;
 mod icons;
+mod import;
 mod items;
 mod pictures;
 mod prepare;
@@ -26,6 +27,7 @@ use tracker_core::{Categories, Layer, Marker, MarkerData, MarkerSet};
 pub use crate::{
     archive::Game,
     graces::LANGUAGES,
+    import::import,
     prepare::{DATA_VERSION, Failure, Reason, clean, is_outdated, missing, prepare, restore},
 };
 
