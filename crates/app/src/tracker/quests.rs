@@ -183,7 +183,7 @@ impl Tracker {
                     (i, text)
                 });
                 let region = self.marker(at).region.as_deref();
-                let until = step.until.as_ref().filter(|_| progress.open());
+                let until = step.deadline(&self.marks).filter(|_| progress.open());
                 let choice = step.choice();
                 Some(StepRow {
                     id: step.id.clone(),

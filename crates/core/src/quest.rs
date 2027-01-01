@@ -55,6 +55,9 @@ pub struct Step {
     pub fork: Option<String>,
     #[serde(default)]
     pub until: Option<String>,
+    /// Flags that keep the step possible even after `until`.
+    #[serde(default)]
+    pub unless: Vec<u32>,
     #[serde(default)]
     pub hint: Names,
 }
@@ -72,6 +75,12 @@ impl Step {
         }
         let set = |flag: &u32| marks.save_flags.get(flag) == Some(&true);
         self.done.iter().any(set) || !self.done_all.is_empty() && self.done_all.iter().all(set)
+    }
+
+    /// The event that closes the step, if it still can.
+    pub fn deadline(&self, marks: &Marks) -> Option<&String> {
+        let set = |flag| marks.save_flags.get(flag) == Some(&true);
+        self.until.as_ref().filter(|_| !self.unless.iter().any(set))
     }
 
     /// All steps that must come earlier.
@@ -190,7 +199,8 @@ impl Quests {
         steps.flat_map(|s| {
             let until = s.until.as_ref().and_then(|e| self.events.get(e));
             let until = until.into_iter().flat_map(|e| &e.flags);
-            s.done.iter().chain(&s.done_all).chain(until).copied()
+            let own = s.done.iter().chain(&s.done_all).chain(&s.unless);
+            own.chain(until).copied()
         })
     }
 
@@ -221,7 +231,7 @@ impl Quests {
         let mut result: Vec<Progress> = Vec::with_capacity(steps.len());
         for (i, step) in steps.iter().enumerate() {
             let of = |id: &String| place(id).map(|p| (&result[p], steps[p].optional));
-            let happened = step.until.as_ref().filter(|event| {
+            let happened = step.deadline(marks).filter(|event| {
                 let flags = self.events.get(*event).map(|e| &e.flags);
                 let set = |flag| marks.save_flags.get(flag) == Some(&true);
                 flags.into_iter().flatten().any(set)
@@ -346,7 +356,7 @@ impl Quests {
             {
                 bad("item and from don't fit the action");
             }
-            if (step.done.iter().chain(&step.done_all)).any(|f| *f == 0) {
+            if (step.done.iter().chain(&step.done_all).chain(&step.unless)).any(|f| *f == 0) {
                 bad("flag 0");
             }
             let event = |e: &String| !self.events.contains_key(e);
@@ -782,6 +792,55 @@ mod tests {
         assert_eq!(p["ansbach.freyja"], lost("gratitude"));
         assert_eq!(p["ansbach.letter"], Progress::Lost(Lost::Before));
         assert!(p["ansbach.thanks"].open());
+    }
+
+    /// Checked in the game: Moore gives the syrup after the charm breaks too.
+    #[test]
+    fn the_broken_charm_does_not_lose_the_syrup() {
+        let set = world();
+        let lost = |event: &str| Progress::Lost(Lost::Event(event.into()));
+        // Moore has his answer, Thiollier told about his doubts: both still stand there.
+        let charm = [4927, 2045429264, 2048439225, 2049399728];
+        let p = see(&set, "florissax", &save(&set, &charm));
+        assert!(p["moore.syrup"].open());
+        for id in ["thiollier.syrup", "florissax.potion"] {
+            assert_eq!(p[id], Progress::Later, "{id}");
+        }
+        let p = see(&set, "moore", &save(&set, &charm));
+        assert!(p["moore.syrup"].open() && p["moore.book"].open());
+        // Once either of them leaves it's over.
+        for gone in [4901, 2048439205] {
+            let p = see(&set, "florissax", &save(&set, &[4927, gone]));
+            assert_eq!(p["moore.syrup"], lost("syrup"));
+            assert_eq!(p["florissax.potion"], Progress::Lost(Lost::Before));
+        }
+    }
+
+    #[test]
+    fn a_contract_in_hand_outlives_its_deadline() {
+        let set = world();
+        let over = [16009208, 9122, 16009246];
+        let p = see(&set, "manor", &save(&set, &over));
+        assert_eq!(
+            p["manor.istvan"],
+            Progress::Lost(Lost::Event("farewell".into()))
+        );
+        let p = see(&set, "manor", &save(&set, &[&over[..], &[400073]].concat()));
+        assert!(p["manor.istvan"].open());
+        let step = set.quests().step("manor.istvan").unwrap();
+        assert!(step.deadline(&save(&set, &[])).is_some());
+        assert!(step.deadline(&save(&set, &[400073])).is_none());
+    }
+
+    #[test]
+    fn rykard_closes_the_way_to_bernahls_hunt_but_not_his_duel() {
+        let set = world();
+        let p = see(&set, "bernahl", &save(&set, &[16009208, 9122]));
+        assert_eq!(
+            p["bernahl.manor"],
+            Progress::Lost(Lost::Event("rykard".into()))
+        );
+        assert!(p["bernahl.after"].open() && p["bernahl.duel"].open());
     }
 
     #[test]

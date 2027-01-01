@@ -10,6 +10,7 @@
 #   needs     `id` of a character the step is impossible without; `hostile_ok`: scripted hostility
 #   optional  can be skipped; `ends`: the quest ends here; `fork`: only one of a group can be picked
 #   until     event from `[event]` after which the step can't be done
+#   unless    flags that keep the step possible even after `until`
 #
 # A quest with `dlc = true` is in the DLC, and without it we say nothing about it.
 #
@@ -59,9 +60,9 @@ ru = "победа над Астелем с Кольцом тёмной луны
 en = "beating Astel while owning the Dark Moon Ring"
 
 [event.keep]
-flags = [4406, 4923, 4928]
-ru = "приход в Хранилище Пристанища Теней"
-en = "entering the Shadow Keep storehouse"
+flags = [4406, 4407, 4408, 4928]
+ru = "уход Ансбаха от креста"
+en = "Ansbach leaving the cross"
 
 [event.gratitude]
 flags = [21019320, 4928]
@@ -639,8 +640,8 @@ needs = "person:4400"
 optional = true
 until = "keep"
 done = [2045429206, 2045429227]
-hint.ru = "Он у креста перед главными воротами. Потом сам перейдёт в Пристанище Теней."
-hint.en = "He is by the cross before the main gate. Later he moves to the Shadow Keep by himself."
+hint.ru = "Он у креста перед главными воротами и ждёт, пока с ним не поговорят. Потом перейдёт в Пристанище Теней."
+hint.en = "He waits by the cross before the main gate until you talk to him. Then he moves to the Shadow Keep."
 
 [[step]]
 id = "ansbach.keep"
@@ -1628,7 +1629,7 @@ do = "talk"
 at = "npc:m11_10_00_00:c0000_9021"
 needs = "person:n132400"
 until = "maliketh"
-done = [11109662]
+done = [11109662, 11109666]
 requires = ["gideon.enia"]
 hint.ru = "Он признает тебя своим и начнёт рассказывать о полубогах."
 hint.en = "He accepts you as a member and starts talking about the demigods."
@@ -1829,7 +1830,6 @@ do = "talk"
 at = "npc:m11_10_00_00:c0000_9011"
 needs = "person:n132001"
 optional = true
-until = "maliketh"
 done = [11109276]
 requires = ["roderika.burned"]
 hint.ru = "Расспроси её о Хью."
@@ -2284,6 +2284,16 @@ flags = [1039409206]
 ru = "первая виноградина, отданная Хёйтте"
 en = "giving Hyetta her first grape"
 
+[event.cameo]
+flags = [400078]
+ru = "последняя награда Танит: камея"
+en = "taking Tanith's last reward, the cameo"
+
+[event.bernahl]
+flags = [300, 9116, 16009460]
+ru = "уход Бернала или победа над Маликетом"
+en = "Bernahl leaving or beating Maliketh"
+
 [event.manor]
 flags = [16009208]
 ru = "вступление в Вулканово поместье"
@@ -2319,6 +2329,7 @@ id = "manor.istvan"
 do = "kill"
 at = "invasion:7602"
 until = "farewell"
+unless = [400073]
 done = [7602]
 requires = ["manor.join"]
 hint.ru = "Сначала прочти письмо на столе в гостиной. Красный знак в Замогилье у колизея."
@@ -2330,7 +2341,7 @@ do = "take"
 item = "Magma Shot"
 at = "lot:100760:m16_00_00_00:AEG099_090_9000"
 optional = true
-until = "farewell"
+until = "cameo"
 done = [400076]
 requires = ["manor.istvan"]
 hint.ru = "Поговори с Танит и вернись в гостиную: награда на столе."
@@ -2341,9 +2352,9 @@ id = "manor.rileigh"
 do = "kill"
 at = "invasion:7603"
 until = "farewell"
+unless = [400074]
 done = [7603]
 requires = ["manor.istvan"]
-after = ["manor.shot"]
 hint.ru = "Второе письмо появится после разговора с Танит. Знак на плато Альтус."
 hint.en = "The second letter appears after you talk to Tanith. The sign is on the Altus Plateau."
 
@@ -2353,7 +2364,7 @@ do = "take"
 item = "Serpentbone Blade"
 at = "lot:100770:m16_00_00_00:AEG099_090_9001"
 optional = true
-until = "farewell"
+until = "cameo"
 done = [400077]
 requires = ["manor.rileigh"]
 hint.ru = "Поговори с Танит: награда снова на столе."
@@ -2364,9 +2375,9 @@ id = "manor.juno"
 do = "kill"
 at = "invasion:7604"
 until = "farewell"
+unless = [400075]
 done = [7604]
 requires = ["manor.rileigh"]
-after = ["manor.blade"]
 hint.ru = "Письмо красное, а знак далеко: на Вершинах великанов. Туда попадёшь только после Морготта."
 hint.en = "The letter is red and the sign is far away, on the Mountaintops of the Giants. You get there only after Morgott."
 
@@ -2376,7 +2387,6 @@ do = "take"
 item = "Taker's Cameo"
 at = "lot:100780:m16_00_00_00:AEG099_090_9002"
 optional = true
-until = "farewell"
 done = [400078]
 requires = ["manor.juno"]
 hint.ru = "Поговори с Танит и забери последнюю награду."
@@ -2391,7 +2401,6 @@ optional = true
 until = "rykard"
 done = [16009235]
 requires = ["manor.juno"]
-after = ["manor.cameo"]
 hint.ru = "Согласись встретиться с хозяином, и она перенесёт тебя к его залу. Можно дойти и самому."
 hint.en = "Agree to meet the lord and she takes you to his hall. You can also walk there."
 
@@ -2541,11 +2550,10 @@ do = "take"
 item = "Tonic of Forgetfulness"
 at = "lot:100700:m16_00_00_00:c0000_9000"
 optional = true
-until = "farewell"
 done = [400070]
 requires = ["rya.truth"]
-hint.ru = "Расскажи Танит о Райе, и она даст зелье."
-hint.en = "Tell Tanith about Rya and she gives you the tonic."
+hint.ru = "Расскажи Танит о Райе, и она даст зелье. Если Танит уже ушла, оно лежит в гостиной."
+hint.en = "Tell Tanith about Rya and she gives you the tonic. If Tanith has already left, it lies in the drawing room."
 
 [[step]]
 id = "rya.give"
@@ -2619,7 +2627,7 @@ id = "bernahl.manor"
 do = "talk"
 at = "npc:m16_00_00_00:c0000_9023"
 needs = "person:3880"
-until = "maliketh"
+until = "rykard"
 done = [16009455]
 requires = ["manor.join"]
 after = ["bernahl.shack"]
@@ -2632,7 +2640,7 @@ do = "take"
 item = "Letter to Bernahl"
 at = "lot:102900:m16_00_00_00:c0000_9023"
 needs = "person:3880"
-until = "maliketh"
+until = "rykard"
 done = [400290, 16009458]
 requires = ["bernahl.manor", "manor.rileigh"]
 hint.ru = "Выполни два задания Танит и поговори с ним ещё раз."
@@ -2642,7 +2650,7 @@ hint.en = "Finish two of Tanith's tasks and talk to him again."
 id = "bernahl.hunt"
 do = "kill"
 at = "invasion:11000740"
-until = "maliketh"
+until = "bernahl"
 done = [7605]
 requires = ["bernahl.letter"]
 hint.ru = "Вдвоём против двух бойцов в столице, до победы над Маликетом."
@@ -2666,17 +2674,17 @@ at = "npc:m16_00_00_00:c0000_9023"
 needs = "person:3880"
 optional = true
 done = [16009460]
-requires = ["bernahl.manor"]
+requires = ["manor.join"]
 after = ["bernahl.fury"]
-hint.ru = "После победы над Рикардом поговори с ним, и он уйдёт."
-hint.en = "Talk to him after Rykard's defeat and he leaves."
+hint.ru = "После победы над Рикардом поговори с ним, и он уйдёт. Сначала закончи вашу общую охоту."
+hint.en = "Talk to him after Rykard's defeat and he leaves. Finish your hunt together first."
 
 [[step]]
 id = "bernahl.duel"
 do = "kill"
 at = "invasion:13000180"
 done = [13000180]
-after = ["bernahl.hunt", "bernahl.after"]
+after = ["bernahl.after"]
 hint.ru = "Нападёт в Фарум-Азуле. С него доспех и когти."
 hint.en = "He invades in Farum Azula. He drops his armor and a claw talisman."
 
@@ -2756,7 +2764,6 @@ id = "patches.hunt"
 do = "kill"
 at = "invasion:7606"
 optional = true
-until = "rykard"
 done = [7606]
 requires = ["patches.letter"]
 hint.ru = "Красный знак в Разрушенном обрыве, на тропе между Лиурнией и плато Альтус."
@@ -3373,7 +3380,7 @@ do = "talk"
 at = "npc:m60_51_36_00:c0000_9006"
 needs = "person:3360"
 optional = true
-until = "radahn"
+until = "festival_on"
 done = [1051369205, 1051369206]
 hint.ru = "Ведущий фестиваля в замке Рыжей Гривы."
 hint.en = "The host of the festival at Redmane Castle."
@@ -3505,7 +3512,6 @@ item = "Seluvis's Potion"
 from = "lot:101400:m60_34_50_00:c0000_9001"
 at = "npc:m11_10_00_00:c0000_9021"
 needs = "person:n132400"
-until = "seluvis_end"
 done = [11109552, 11109919, 35009326]
 requires = ["seluvis.potion"]
 hint.ru = "Отдай зелье Гидеону, и никто не пострадает. Нефели и Поедатель Отбросов от него станут куклами."
@@ -3687,7 +3693,6 @@ item = "Rya's Necklace"
 at = "lot:113000:m60_36_43_00:c0000_9000"
 needs = "person:4140"
 optional = true
-until = "moat"
 done = [400300]
 hint.ru = "Хижина у озера в Лиурнии. Купи у него ожерелье, а не дерись."
 hint.en = "The shack by the lake in Liurnia. Buy the necklace, do not fight."
@@ -3697,7 +3702,6 @@ id = "boggart.prawn"
 do = "talk"
 at = "npc:m60_36_43_00:c0000_9000"
 needs = "person:4140"
-until = "moat"
 done = [1036439207, 1036439210]
 after = ["boggart.necklace"]
 hint.ru = "Когда Райя получит ожерелье, купи у него варёную креветку."
@@ -3708,7 +3712,6 @@ id = "boggart.friend"
 do = "talk"
 at = "npc:m60_36_43_00:c0000_9000"
 needs = "person:4140"
-until = "moat"
 done = [1036439212, 1036439213, 1036439214, 4146, 4147]
 requires = ["boggart.prawn"]
 hint.ru = "Перезайди и поговори ещё: он признает тебя своим."
@@ -3719,7 +3722,6 @@ id = "boggart.moat"
 do = "talk"
 at = "npc:m60_44_52_00:c0000_9000"
 needs = "person:4140"
-until = "moat"
 done = [1044529256, 1044529261]
 requires = ["boggart.friend"]
 hint.ru = "Доберись до плато Альтус. Теперь он варит крабов у внешнего рва столицы."
@@ -3751,6 +3753,26 @@ flags = [4927]
 ru = "подход к Пристанищу Теней: чары Микеллы рушатся"
 en = "reaching the Shadow Keep: Miquella's charm breaks"
 
+[event.realm]
+flags = [4926, 4927]
+ru = "приход в Царство Теней"
+en = "entering the Realm of Shadow"
+
+[event.moore_left]
+flags = [4386, 4387, 4901]
+ru = "уход Мура от креста"
+en = "Moore leaving the cross"
+
+[event.syrup]
+flags = [4386, 4387, 4901, 2048439205, 4928]
+ru = "уход Мура или Тиолье от креста"
+en = "Moore or Thiollier leaving the cross"
+
+[event.freyja_left]
+flags = [4426, 4427, 4928]
+ru = "уход Фрейи от креста"
+en = "Freyja leaving the cross"
+
 [event.altus_shadow]
 flags = [4925, 4927]
 ru = "победа над Релланой или другой путь в Скаду-Альтус"
@@ -3778,7 +3800,7 @@ do = "talk"
 at = "npc:m12_05_00_00:c0000_9011"
 needs = "person:n141800"
 optional = true
-until = "charm"
+until = "realm"
 done = [12059262]
 hint.ru = "Она стоит у кокона после победы над Могом. Для пути в Царство Теней нужна ещё победа над Раданом."
 hint.en = "She stands by the cocoon once Mohg is beaten. The way to the Realm of Shadow also needs Radahn beaten."
@@ -4035,7 +4057,7 @@ do = "talk"
 at = "npc:m61_46_42_00:c0000_9002"
 needs = "person:4420"
 optional = true
-until = "charm"
+until = "freyja_left"
 done = [2046429355, 2046429356, 2046429360, 2046429371]
 hint.ru = "Крест у трёх дорог."
 hint.en = "The Three-Path Cross."
@@ -4092,7 +4114,7 @@ do = "talk"
 at = "npc:m61_45_42_00:c0000_9002"
 needs = "person:4380"
 optional = true
-until = "charm"
+until = "moore_left"
 done = [2045429255, 2045429256, 2045429267]
 hint.ru = "Крест у главных ворот, рядом с Ансбахом."
 hint.en = "The Main Gate Cross, next to Ansbach."
@@ -4104,11 +4126,11 @@ item = "Black Syrup"
 at = "lot:106410:m61_45_42_00:c0000_9002"
 needs = "person:4380"
 optional = true
-until = "charm"
+until = "syrup"
 done = [400642]
 after = ["moore.cross"]
-hint.ru = "Сначала поговори с Тиолье у Креста у дороги с колоннами, потом спроси Мура о нём."
-hint.en = "First talk to Thiollier at the Pillar Path Cross, then ask Moore about him."
+hint.ru = "Сначала поговори с Тиолье у Креста у дороги с колоннами, потом спроси Мура о нём. Если чары уже спали, ответь на вопрос Мура (не «не знаю») и сразу спроси о Тиолье: потом Мур уйдёт."
+hint.en = "First talk to Thiollier at the Pillar Path Cross, then ask Moore about him. If the charm is already broken, answer Moore's own question (not \"I don't know\") and ask about Thiollier right away: Moore leaves after that."
 
 [[step]]
 id = "moore.book"
@@ -4117,7 +4139,7 @@ item = "Forager Brood Cookbook [7]"
 at = "lot:106400:m61_45_42_00:c0000_9002"
 needs = "person:4380"
 optional = true
-until = "charm"
+until = "moore_left"
 done = [68830]
 after = ["moore.cross"]
 hint.ru = "Собери шесть справочников у мирных собирателей и расскажи Муру. Самих собирателей не трогай: за них он нападёт."
@@ -4131,7 +4153,6 @@ needs = "person:4380"
 until = "battle"
 done = [2045429264, 2045429265, 2045429266, 4895]
 requires = ["leda.charm"]
-after = ["moore.syrup"]
 hint.ru = "Он спросит, что ему делать. Посоветуешь оставить всё позади: встретишь его врагом в Энир-Илиме. Посоветуешь грустить: он умрёт у Храма священного похода. Его товары потом есть у служанок-близнецов по сфере."
 hint.en = "He asks what he should do. Tell him to put it behind him and he fights you in Enir-Ilim. Tell him to stay sad and he dies by the Church of the Crusade. The twin husks sell his goods once they have his bell bearing."
 
@@ -4210,7 +4231,7 @@ steps = [
 ]
 
 [event.thiollier_left]
-flags = [2048439205]
+flags = [2048439205, 4928]
 ru = "уход Тиолье к святой Трине"
 en = "Thiollier leaving for St. Trina"
 
@@ -4230,10 +4251,10 @@ do = "talk"
 at = "npc:m61_48_43_00:c0000_9002"
 needs = "person:4460"
 optional = true
-until = "charm"
-done = [2048439215, 2048439216, 2048439219]
-hint.ru = "Крест у дороги с колоннами."
-hint.en = "The Pillar Path Cross."
+until = "thiollier_left"
+done = [2048439206, 2048439215, 2048439216, 2048439219]
+hint.ru = "Крест у дороги с колоннами. Если чары уже спали, поговори с ним дважды."
+hint.en = "The Pillar Path Cross. If the charm is already broken, talk to him twice."
 
 [[step]]
 id = "thiollier.syrup"
@@ -4258,9 +4279,8 @@ needs = "person:4460"
 until = "battle"
 done = [2048439205, 2048439225, 2048439226, 2048439230, 2048439235]
 requires = ["leda.charm"]
-after = ["thiollier.syrup"]
-hint.ru = "Когда чары спадут, он растеряется. Расскажи ему о святой Трине, и он уйдёт к ней."
-hint.en = "Once the charm breaks he is lost. Tell him about St. Trina and he goes to her."
+hint.ru = "Когда чары спадут, он растеряется. Сначала отдай ему патоку: стоит рассказать о святой Трине, и он уйдёт к ней."
+hint.en = "Once the charm breaks he is lost. Give him the syrup first: tell him about St. Trina and he leaves for her."
 
 [[step]]
 id = "thiollier.knight"
@@ -4743,6 +4763,7 @@ do = "talk"
 at = "npc:m20_00_00_00:c5910_9000"
 needs = "person:4480"
 until = "messmer"
+unless = [20009286]
 done = [400721, 20009263, 20009264]
 requires = ["grandam.key", "grandam.head"]
 hint.ru = "Надень голову зверя и поговори: она отдаст заклинание."
