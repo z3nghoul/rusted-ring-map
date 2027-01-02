@@ -12,7 +12,7 @@
   <a href="https://github.com/z3nghoul/rusted-ring-map/releases"><img alt="release" src="https://img.shields.io/github/v/release/z3nghoul/rusted-ring-map?style=for-the-badge&labelColor=1e1e2e&color=cba6f7&label=release"></a>
   <img alt="windows 10 and 11" src="https://img.shields.io/badge/windows-10_·_11-89b4fa?style=for-the-badge&labelColor=1e1e2e">
   <img alt="macOS on Apple silicon" src="https://img.shields.io/badge/macos-apple_silicon-f5c2e7?style=for-the-badge&labelColor=1e1e2e">
-  <img alt="works offline" src="https://img.shields.io/badge/network-never-a6e3a1?style=for-the-badge&labelColor=1e1e2e">
+  <img alt="works offline" src="https://img.shields.io/badge/works-offline-a6e3a1?style=for-the-badge&labelColor=1e1e2e">
   <a href="LICENSE"><img alt="PolyForm Noncommercial" src="https://img.shields.io/badge/license-noncommercial-fab387?style=for-the-badge&labelColor=1e1e2e"></a>
 </p>
 
@@ -92,7 +92,9 @@ gh attestation verify rusted-ring-map-0.2.0-windows.zip --repo z3nghoul/rusted-r
 <details>
 <summary>Can I get banned? Why is the map empty? Where are my files?</summary>
 
-**Can I get banned?** the app reads files on disk and that's it. it does not attach to the game, change its files or your saves, or go online. i play with it open and the anti-cheat on, and marking from the save works fine. however, i haven't tested how the anti-cheat reacts if the app reads the game files while the game is running, so close the game before you prepare the map.
+**Can I get banned?** the app reads files on disk and that's it. it does not attach to the game or change its files or your saves. i play with it open and the anti-cheat on, and marking from the save works fine. however, i haven't tested how the anti-cheat reacts if the app reads the game files while the game is running, so close the game before you prepare the map.
+
+**Does it go online?** only if you say yes when it asks about new versions, or turn that on in settings. then at startup it asks github for the latest version number, and that's all. nothing about you or your saves is sent, and it never downloads or installs anything by itself.
 
 **Why is the map empty at first?** everything counts as a spoiler until you link a character. **Show everything without a save** opens it all.
 

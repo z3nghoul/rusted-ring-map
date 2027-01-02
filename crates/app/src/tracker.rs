@@ -13,7 +13,10 @@ use tracker_core::{
 };
 use tracker_save::Character;
 
-use crate::i18n::{self, t};
+use crate::{
+    i18n::{self, t},
+    updates,
+};
 
 pub const PROFILE_COLORS: [u32; 6] = [0xC9A227, 0x4C8BF5, 0x3FA66B, 0xC2503F, 0x8E5BD0, 0x7A8794];
 
@@ -91,6 +94,8 @@ pub struct Tracker {
     pub stranger: Option<Known>,
     /// The map is empty without a save or "show all": say what to do. Once.
     pub welcome: bool,
+    /// May the app look for new versions; `None` while it hasn't been asked.
+    pub updates: Option<bool>,
     /// Something the app did by itself and is worth mentioning.
     pub notice: Option<SharedString>,
     pub screen: Screen,
@@ -154,12 +159,15 @@ impl Tracker {
             save_error: None,
             stranger: None,
             welcome: false,
+            updates: None,
             notice: None,
             screen: Screen::default(),
             bindings: 0,
             revision: 0,
         };
         tracker.welcome = tracker.setting(WELCOMED).is_none();
+        let updates = tracker.setting(updates::SETTING);
+        tracker.updates = updates.map(|answer| answer == "on");
         tracker.load(id)?;
         tracker.load_screen();
         Ok(tracker)

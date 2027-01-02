@@ -31,6 +31,6 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-The app stays offline and never writes to the game folder or to saves. Do not commit saves, game files, prepared maps or `markers.json`.
+The app stays offline, except for the update check the user turns on (`crates/app/src/updates.rs`), and never writes to the game folder or to saves. Do not commit saves, game files, prepared maps or `markers.json`.
 
 By sending a change you agree that it is published under the [project license](LICENSE), and that the author may relicense it together with the project.

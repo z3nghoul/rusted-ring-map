@@ -17,6 +17,7 @@ mod steam;
 mod tiles;
 mod tracker;
 mod ui;
+mod updates;
 mod window_place;
 mod workspace;
 

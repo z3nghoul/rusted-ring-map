@@ -12,7 +12,7 @@ use crate::{
     i18n::{self, t},
     steam,
     tracker::Tracker,
-    ui,
+    ui, updates,
     workspace::{PrepareMap, Quit, Workspace},
 };
 
@@ -55,6 +55,8 @@ pub struct Shell {
     language: Entity<ui::LanguageList>,
     _language: Subscription,
     bench: bool,
+    /// The user hasn't said yet whether to look for new versions.
+    ask_updates: bool,
     /// The data is old: offer to prepare it again.
     task: Option<Task<()>>,
 }
@@ -71,6 +73,8 @@ impl Shell {
         // To show the first run where Steam would have found the game.
         let lost = std::env::var_os("RUSTED_RING_MAP_NO_STEAM").is_some();
         let last = tracker.as_ref().ok().and_then(|t| t.setting(GAME_FOLDER));
+        let asks = |t: &Tracker| t.updates.is_none();
+        let ask_updates = !bench && tracker.as_ref().is_ok_and(asks);
         let last = last.map(PathBuf::from).filter(|game| steam::is_game(game));
         let (language, follow) = ui::language_list(Self::set_language, window, cx);
         let mut this = Self {
@@ -87,6 +91,7 @@ impl Shell {
                 }
             }),
             bench,
+            ask_updates,
             task: None,
         };
         this.start(tracker, window, cx);
@@ -394,14 +399,50 @@ impl Shell {
                     .child(Select::new(&self.language)),
             )
             .children(ui::translation_notice(cx))
+            .children(self.ask_updates.then(|| Self::updates_question(cx)))
+    }
+
+    /// Asked while the map is being prepared. Left without an answer, it's asked again on the map.
+    fn updates_question(cx: &mut Context<Self>) -> Div {
+        let answer = |id, label, on: bool, cx: &mut Context<Self>| {
+            let click = cx.listener(move |this, _, _, cx| this.answer_updates(on, cx));
+            ui::button(id).label(label).on_click(click)
+        };
+        let buttons = div()
+            .flex()
+            .justify_center()
+            .gap(px(8.))
+            .mt(px(12.))
+            .child(answer("updates-yes", t!("updates.yes"), true, cx))
+            .child(answer("updates-no", t!("updates.no"), false, cx));
+        div()
+            .w(px(460.))
+            .max_w_full()
+            .mt(px(32.))
+            .pt(px(20.))
+            .border_t_1()
+            .border_color(cx.theme().border)
+            .text_center()
+            .child(t!("updates.question"))
+            .child(ui::small(t!("updates.hint"), cx).mt(px(6.)))
+            .child(buttons)
+    }
+
+    fn answer_updates(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.ask_updates = false;
+        self.remember(updates::SETTING, if on { "on" } else { "off" });
+        cx.notify();
+    }
+
+    /// The map isn't open yet, so the database is free.
+    fn remember(&self, key: &str, value: &str) {
+        let base = tracker_core::Store::open(&self.folder.join(folders::BASE));
+        base.and_then(|mut base| base.set_setting(key, value)).ok();
     }
 
     fn set_language(&mut self, code: &str, _: &mut Window, cx: &mut Context<Self>) {
         ui::apply_language(code, cx);
-        // The map isn't open yet, so the database is free.
-        let base = tracker_core::Store::open(&self.folder.join(folders::BASE));
-        base.and_then(|mut base| base.set_setting("language", code))
-            .ok();
+        self.remember("language", code);
         if let Content::Setup(Setup::NoGame(why)) = &mut self.content {
             *why = t!("setup.no_game");
         }
@@ -542,6 +583,7 @@ mod tests {
                     data,
                     game: None,
                     bench: false,
+                    ask_updates: true,
                     task: None,
                 }
             });
@@ -611,6 +653,11 @@ mod tests {
                 .contains("regulation.bin")
         );
 
+        // The answer given before the map is there waits for it in the database.
+        std::fs::create_dir_all(home.join("base")).unwrap();
+        view.update(cx, |this, cx| this.answer_updates(false, cx));
+        assert!(!view.update(cx, |this, _| this.ask_updates));
+
         let markers = crate::demo::markers(50, &Categories::builtin());
         std::fs::write(
             data.join("markers.json"),
@@ -627,6 +674,9 @@ mod tests {
             map.upgrade().unwrap().update(cx, |map, _| map.outdated),
             "no manifest.json"
         );
+        let answer = map.upgrade().unwrap();
+        assert_eq!(answer.update(cx, |map, cx| map.updates(cx)), Some(false));
+        drop(answer);
 
         // All the files are there, but it's not the game.
         for name in tracker_extract::missing(&game) {

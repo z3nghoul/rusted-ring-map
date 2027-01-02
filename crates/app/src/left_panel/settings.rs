@@ -58,10 +58,15 @@ impl LeftPanel {
             .w(px(150.))
             .flex_none()
             .child(Select::new(&self.language));
+        let on = self.tracker.read(cx).updates == Some(true);
+        let updates = ui::switch("updates", t!("set.updates"), on, cx)
+            .on_click(Self::act(cx, move |tracker| tracker.set_updates(!on)));
         div()
             .child(line(t!("set.lang")).child(language))
             .children(ui::translation_notice(cx))
             .child(line(t!("set.theme")).child(themes))
+            .child(line(t!("set.updates")).child(updates))
+            .child(small(t!("updates.hint"), cx))
             .child(self.map_block(cx))
             .child(self.profile_block(cx))
             .child(self.data_block(cx))

@@ -25,6 +25,7 @@ use crate::{
     save_watch::SaveWatch,
     tracker::{Section, Tracker},
     ui::{self, CARD, GAP, PANEL, RAIL, float},
+    updates::{self, Version},
     window_place,
 };
 
@@ -71,6 +72,10 @@ pub struct Workspace {
     right: Entity<RightPanel>,
     /// The map is outdated and preparing it again is offered.
     pub outdated: bool,
+    /// A newer release, and the search for it.
+    update: Option<Version>,
+    update_task: Option<Task<()>>,
+    bench: bool,
     /// Focus inside the rail and panel, and the cursor over them.
     side: FocusHandle,
     hovered: bool,
@@ -104,9 +109,12 @@ impl Workspace {
             true
         });
         let side = cx.focus_handle();
-        Self {
+        let mut this = Self {
             _subscriptions: [
-                cx.observe(&tracker, |_, _, cx| cx.notify()),
+                cx.observe(&tracker, |this, _, cx| {
+                    this.look_for_update(cx);
+                    cx.notify();
+                }),
                 cx.on_focus_out(&side, window, |this, _, window, cx| this.peek(window, cx)),
                 // The focused field may have left the screen: without focus keys don't work.
                 cx.on_focus_lost(window, |this, window, cx| {
@@ -120,10 +128,41 @@ impl Workspace {
             map,
             right,
             outdated: false,
+            update: None,
+            update_task: None,
+            bench,
             hovered: false,
             toast_since: None,
             toast_timer: Task::ready(()),
+        };
+        this.look_for_update(cx);
+        this
+    }
+
+    /// Once per run, and only after the user allowed it.
+    fn look_for_update(&mut self, cx: &mut Context<Self>) {
+        let allowed = self.tracker.read(cx).updates == Some(true);
+        if !allowed {
+            self.update = None;
+            self.update_task = None;
+        } else if self.update_task.is_none() && !self.bench {
+            let search = cx.background_spawn(async { updates::newer() });
+            self.update_task = Some(cx.spawn(async move |this, cx| {
+                let found = search.await;
+                this.update(cx, |this, cx| this.offer(found, cx)).ok();
+            }));
         }
+    }
+
+    fn offer(&mut self, found: Option<Version>, cx: &mut Context<Self>) {
+        let dismissed = self.tracker.read(cx).setting(updates::DISMISSED);
+        self.update = found.filter(|v| dismissed != Some(updates::text(*v)));
+        cx.notify();
+    }
+
+    #[cfg(test)]
+    pub fn updates(&self, cx: &App) -> Option<bool> {
+        self.tracker.read(cx).updates
     }
 
     /// The window is about to go: save what is still unsaved and where it stood.
@@ -319,6 +358,40 @@ impl Workspace {
                 button.on_click(cx.listener(move |this, _, _, cx| this.change(cx, act)))
             });
             banners.push(banner(text, true, buttons.into(), cx));
+        }
+        // One question at a time.
+        if tracker.updates.is_none() && !tracker.welcome && !self.bench {
+            let buttons = [
+                ("updates-yes", t!("updates.yes"), true),
+                ("updates-no", t!("updates.no"), false),
+            ];
+            let buttons = buttons.map(|(id, label, on)| {
+                let answer = move |t: &mut Tracker| t.set_updates(on);
+                let click = cx.listener(move |this, _, _, cx| this.change(cx, answer));
+                ui::button(id).label(label).on_click(click)
+            });
+            let text = format!("{} {}", t!("updates.question"), t!("updates.hint"));
+            banners.push(banner(text.into(), false, buttons.into(), cx));
+        }
+        if let Some(version) = self.update {
+            let open = ui::button("update-open")
+                .primary()
+                .label(t!("updates.open"))
+                .on_click(move |_, _, cx| cx.open_url(&updates::page(version)));
+            let dismiss = ui::button("update-dismiss")
+                .label(t!("app.dismiss"))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.update = None;
+                    this.change(cx, |tracker| {
+                        tracker.set_setting(updates::DISMISSED, &updates::text(version));
+                    });
+                }));
+            let text = t!(
+                "updates.found",
+                version = updates::text(version),
+                current = updates::text(updates::current())
+            );
+            banners.push(banner(text, false, vec![open, dismiss], cx));
         }
         if self.outdated {
             let prepare = ui::button("prepare")
@@ -648,6 +721,28 @@ mod tests {
         cx.run_until_parked();
         tracker.update(cx, |t, _| assert_eq!(t.save_error, None));
         std::fs::remove_file(&path).unwrap();
+    }
+
+    /// Nothing goes online until the user says yes; a dismissed version isn't offered again.
+    #[gpui_kit::test]
+    fn updates_wait_for_permission(cx: &mut TestAppContext) {
+        let (view, mut cx) = open(cx);
+        let cx = &mut cx;
+        view.update(cx, |this, cx| {
+            assert!(this.updates(cx).is_none() && this.update_task.is_none());
+            this.change(cx, |tracker| tracker.set_updates(false));
+        });
+        cx.run_until_parked();
+        view.update(cx, |this, cx| {
+            assert!(this.update_task.is_none());
+            this.offer(Some([9, 0, 0]), cx);
+            assert_eq!(this.update, Some([9, 0, 0]));
+            this.change(cx, |t| t.set_setting(crate::updates::DISMISSED, "9.0.0"));
+            this.offer(Some([9, 0, 0]), cx);
+            assert_eq!(this.update, None);
+            this.offer(Some([9, 0, 1]), cx);
+            assert_eq!(this.update, Some([9, 0, 1]));
+        });
     }
 
     #[gpui_kit::test]

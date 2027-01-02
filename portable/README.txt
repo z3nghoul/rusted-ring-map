@@ -24,8 +24,9 @@ Your marks stay.
 
 Is it safe
 ----------
-The game and the saves are only read. The program does not attach to the running game and does not
-use the network. How the anti-cheat reacts to reading the game files while the game is running was not
+The game and the saves are only read. The program does not attach to the running game. It goes online
+only if you allow it to look for new versions: then it asks GitHub for the latest version number at
+startup and sends nothing about you or your saves. How the anti-cheat reacts to reading the game files while the game is running was not
 tested, so close the game before you prepare the map.
 
 Windows may say that it protected your PC, because the build is not signed. Click "More info", then

@@ -187,6 +187,11 @@ impl Tracker {
         self.set_flag("inertia", on);
     }
 
+    pub fn set_updates(&mut self, on: bool) {
+        self.updates = Some(on);
+        self.set_flag(crate::updates::SETTING, on);
+    }
+
     pub fn set_readout(&mut self, on: bool) {
         self.screen.readout = on;
         self.set_flag("readout", on);
