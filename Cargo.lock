@@ -6340,7 +6340,7 @@ dependencies = [
 
 [[package]]
 name = "rusted-ring-map"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-channel",
  "embed-resource",
@@ -7499,7 +7499,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "tracker-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "rstar",
  "rusqlite",
@@ -7510,7 +7510,7 @@ dependencies = [
 
 [[package]]
 name = "tracker-extract"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -7529,7 +7529,7 @@ dependencies = [
 
 [[package]]
 name = "tracker-save"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "md-5",
  "serde_json",
