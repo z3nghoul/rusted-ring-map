@@ -843,6 +843,21 @@ mod tests {
         assert!(p["bernahl.after"].open() && p["bernahl.duel"].open());
     }
 
+    /// After the Erdtree burns Roderika is a spirit tuner anyway.
+    #[test]
+    fn the_burning_erdtree_settles_roderika() {
+        let set = world();
+        let p = see(&set, "roderika", &save(&set, &[110, 3709]));
+        for id in ["hold", "hewg", "tell", "watch"] {
+            assert_eq!(p[&format!("roderika.{id}")], Progress::Done, "{id}");
+        }
+        assert_eq!(
+            p["roderika.tuner"],
+            Progress::Lost(Lost::Event("forge".into()))
+        );
+        assert!(p["roderika.burned"].open());
+    }
+
     #[test]
     fn a_manual_mark_beats_the_save() {
         let set = world();

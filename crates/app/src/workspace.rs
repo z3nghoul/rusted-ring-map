@@ -23,6 +23,7 @@ use crate::{
     right_panel::RightPanel,
     save_picker,
     save_watch::SaveWatch,
+    tiles::TileFolder,
     tracker::{Section, Tracker},
     ui::{self, CARD, GAP, PANEL, RAIL, float},
     updates::{self, Version},
@@ -94,7 +95,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Self {
         let tiles = Some(data.join("tiles")).filter(|tiles| tiles.is_dir());
-        let tiles: Option<Arc<Path>> = tiles.map(Arc::from);
+        let tiles = tiles.map(|path| Arc::new(TileFolder::open(path)));
         let icons = tiles.is_some().then(|| data.join("icons"));
         let icons = Rc::new(Icons::new(&tracker.categories, icons));
         let tracker = cx.new(|_| tracker);
@@ -149,15 +150,13 @@ impl Workspace {
             let search = cx.background_spawn(async { updates::newer() });
             self.update_task = Some(cx.spawn(async move |this, cx| {
                 let found = search.await;
-                this.update(cx, |this, cx| this.offer(found, cx)).ok();
+                this.update(cx, |this, cx| {
+                    this.update = found;
+                    cx.notify();
+                })
+                .ok();
             }));
         }
-    }
-
-    fn offer(&mut self, found: Option<Version>, cx: &mut Context<Self>) {
-        let dismissed = self.tracker.read(cx).setting(updates::DISMISSED);
-        self.update = found.filter(|v| dismissed != Some(updates::text(*v)));
-        cx.notify();
     }
 
     #[cfg(test)]
@@ -378,13 +377,12 @@ impl Workspace {
                 .primary()
                 .label(t!("updates.open"))
                 .on_click(move |_, _, cx| cx.open_url(&updates::page(version)));
+            // Only until the next start: an old version may have wrong guides.
             let dismiss = ui::button("update-dismiss")
                 .label(t!("app.dismiss"))
-                .on_click(cx.listener(move |this, _, _, cx| {
+                .on_click(cx.listener(|this, _, _, cx| {
                     this.update = None;
-                    this.change(cx, |tracker| {
-                        tracker.set_setting(updates::DISMISSED, &updates::text(version));
-                    });
+                    cx.notify();
                 }));
             let text = t!(
                 "updates.found",
@@ -723,7 +721,7 @@ mod tests {
         std::fs::remove_file(&path).unwrap();
     }
 
-    /// Nothing goes online until the user says yes; a dismissed version isn't offered again.
+    /// Nothing goes online until the user says yes.
     #[gpui_kit::test]
     fn updates_wait_for_permission(cx: &mut TestAppContext) {
         let (view, mut cx) = open(cx);
@@ -733,16 +731,7 @@ mod tests {
             this.change(cx, |tracker| tracker.set_updates(false));
         });
         cx.run_until_parked();
-        view.update(cx, |this, cx| {
-            assert!(this.update_task.is_none());
-            this.offer(Some([9, 0, 0]), cx);
-            assert_eq!(this.update, Some([9, 0, 0]));
-            this.change(cx, |t| t.set_setting(crate::updates::DISMISSED, "9.0.0"));
-            this.offer(Some([9, 0, 0]), cx);
-            assert_eq!(this.update, None);
-            this.offer(Some([9, 0, 1]), cx);
-            assert_eq!(this.update, Some([9, 0, 1]));
-        });
+        view.update(cx, |this, _| assert!(this.update_task.is_none()));
     }
 
     #[gpui_kit::test]

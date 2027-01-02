@@ -1415,3 +1415,38 @@ fn custom_markers_and_profiles() {
     );
     assert!(t.error.is_none());
 }
+
+#[test]
+fn covered_ground_is_only_for_those_who_avoid_spoilers() {
+    use tracker_core::fog::{ALL, Piece};
+    let mut data = data();
+    let id = data.markers[0].id.clone();
+    data.markers[0].category = "map_fragment".into();
+    for marker in &mut data.markers[1..] {
+        marker.fog = vec![1];
+    }
+    data.pieces = [Layer::Surface, Layer::Underground, Layer::Dlc]
+        .map(|layer| Piece {
+            layer,
+            bit: 0,
+            needs: vec![id.clone()],
+        })
+        .into();
+    let mut plain = data.clone();
+    plain.pieces.clear();
+    plain.markers.iter_mut().for_each(|m| m.fog.clear());
+    // "Show everything" and "show everything without a save" turn on the same setting.
+    let t = Tracker::for_test(plain);
+    let all: Vec<usize> = t.shown().collect();
+    drop(t);
+    let mut t = Tracker::for_test(data);
+    assert_eq!(t.shown().collect::<Vec<_>>(), all);
+    assert!(t.pieces().values().all(|found| *found == ALL));
+    assert!(!t.status(0).found());
+
+    t.change_view(|view| view.show_spoilers = false);
+    assert_eq!(t.shown().collect::<Vec<_>>(), [0], "only the fragment");
+    assert!(t.pieces().values().all(|found| *found == 0));
+    t.change_view(|view| view.show_spoilers = true);
+    assert_eq!(t.shown().collect::<Vec<_>>(), all);
+}

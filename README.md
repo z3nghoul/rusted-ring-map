@@ -68,13 +68,13 @@ the app has no paid apple signature, so the first time macos will refuse to open
 - **Merchants** with stock, prices and what you already bought.
 - **Puzzles, gestures** and the legendary items for the achievements.
 - **You are here.** your character is on the map, also underground and in the dlc.
-- **No spoilers.** regions you have not reached stay hidden. one switch shows everything.
+- **No spoilers.** regions you have not reached and land without its map fragment stay hidden. one switch shows everything.
 - **Your own markers,** notes, favourites and a profile per character.
 - **14 languages.** names of items, bosses and places are taken from the game.
 
 ## ✦ quick start
 
-you need 64-bit windows 10 or 11, elden ring on the same pc and about 1 gb of free space. no game on it, or a mac? see
+you need 64-bit windows 10 or 11, elden ring on the same pc and about 1.2 gb of free space. no game on it, or a mac? see
 [console players](#-console-players) and [mac players](#-mac-players).
 
 1. grab the windows zip from [releases](https://github.com/z3nghoul/rusted-ring-map/releases) and unpack it
@@ -86,7 +86,7 @@ the build is not signed, so windows may say it protected your pc. press **More i
 every release has its sha-256 next to the zip. to check that github built it from this code:
 
 ```sh
-gh attestation verify rusted-ring-map-0.2.0-windows.zip --repo z3nghoul/rusted-ring-map
+gh attestation verify rusted-ring-map-0.2.1-windows.zip --repo z3nghoul/rusted-ring-map
 ```
 
 <details>
@@ -96,9 +96,9 @@ gh attestation verify rusted-ring-map-0.2.0-windows.zip --repo z3nghoul/rusted-r
 
 **Does it go online?** only if you say yes when it asks about new versions, or turn that on in settings. then at startup it asks github for the latest version number, and that's all. nothing about you or your saves is sent, and it never downloads or installs anything by itself.
 
-**Why is the map empty at first?** everything counts as a spoiler until you link a character. **Show everything without a save** opens it all.
+**Why is the map dark at first?** like in the game, land stays covered until you pick up its map fragment, and only the fragments are marked. everything counts as a spoiler until you link a character. **Show everything without a save** opens it all.
 
-**Where are my files?** in `%LOCALAPPDATA%\rusted-ring-map`, on a mac in `~/Library/Application Support/rusted-ring-map`: marks, settings, backups and the prepared map (about 350 mb). to uninstall, delete that folder and the program.
+**Where are my files?** in `%LOCALAPPDATA%\rusted-ring-map`, on a mac in `~/Library/Application Support/rusted-ring-map`: marks, settings, backups and the prepared map (about 575 mb). to uninstall, delete that folder and the program.
 
 **Something is marked wrong.** [open an issue](https://github.com/z3nghoul/rusted-ring-map/issues) with the item and the region. don't attach your save, it has your steam id in it.
 

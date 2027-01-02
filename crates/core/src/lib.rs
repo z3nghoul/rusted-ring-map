@@ -3,6 +3,7 @@
 mod category;
 mod error;
 pub mod fans;
+pub mod fog;
 mod legendary;
 pub mod map;
 mod marker;

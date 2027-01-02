@@ -17,7 +17,7 @@ use serde_json::Value;
 use crate::{Game, Result, Step, archive, extract_all, files::FileError};
 
 /// Bumped when the app needs data that earlier preparation didn't produce.
-pub const DATA_VERSION: u64 = 5;
+pub const DATA_VERSION: u64 = 6;
 
 /// The map can't be prepared without these files.
 const NEEDED: [&str; 4] = [

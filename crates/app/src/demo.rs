@@ -125,5 +125,6 @@ fn marker(i: usize, category: &str, layer: Layer, [x, y]: [f64; 2]) -> Marker {
         also: vec![],
         picture: None,
         look: None,
+        fog: vec![],
     }
 }

@@ -2,7 +2,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Character, Error, Place, Quests, RENEWABLE_CATEGORIES, Result, world::Origins};
+use crate::{
+    Character, Error, Place, Quests, RENEWABLE_CATEGORIES, Result, fog::Piece, world::Origins,
+};
 
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
@@ -124,6 +126,9 @@ pub struct Marker {
     /// Only for character locations.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub place: Option<Place>,
+    /// Sets of map pieces, any of which uncovers this spot. Empty: it's never covered.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fog: Vec<u32>,
 }
 
 impl Marker {
@@ -185,6 +190,9 @@ pub struct MarkerData {
     /// Where dungeon maps have their origin on the picture.
     #[serde(default)]
     pub origins: Origins,
+    /// Parts of the map picture covered until their fragment is found.
+    #[serde(default)]
+    pub pieces: Vec<Piece>,
 }
 
 impl MarkerData {
@@ -290,9 +298,12 @@ pub struct MarkerSet {
     drops: Vec<RandomDrop>,
     edition: BTreeSet<String>,
     origins: Origins,
+    pieces: Vec<Piece>,
     by_person: HashMap<String, usize>,
     by_id: HashMap<String, usize>,
     by_flag: HashMap<u32, Vec<usize>>,
+    /// A find with several spots -> the character who has it there.
+    carriers: HashMap<usize, usize>,
     pub(crate) sign_groups: Vec<Vec<usize>>,
     dlc: bool,
     quests: Quests,
@@ -320,6 +331,7 @@ impl MarkerSet {
             drops,
             edition,
             origins,
+            pieces,
         } = data;
         let mut by_id = HashMap::with_capacity(markers.len());
         let mut by_flag: HashMap<u32, Vec<usize>> = HashMap::new();
@@ -352,6 +364,13 @@ impl MarkerSet {
                 return Err(Error::Invalid("marker_flag_zero", m.id.clone()));
             }
         }
+        let several = by_flag.values().filter(|spots| spots.len() > 1).flatten();
+        let carriers = several
+            .filter_map(|&i| {
+                let (_, spot) = markers[i].id.strip_prefix("lot:")?.split_once(':')?;
+                Some((i, *by_id.get(&format!("npc:{spot}"))?))
+            })
+            .collect();
         let by_person = characters
             .iter()
             .enumerate()
@@ -367,8 +386,10 @@ impl MarkerSet {
             regions,
             markers,
             origins,
+            pieces,
             by_id,
             by_flag,
+            carriers,
             ..Default::default()
         };
         Ok(set.with_quests(Quests::builtin()))
@@ -403,6 +424,16 @@ impl MarkerSet {
 
     pub fn all(&self) -> &[Marker] {
         &self.markers
+    }
+
+    pub fn pieces(&self) -> &[Piece] {
+        &self.pieces
+    }
+
+    /// Is this a map fragment that uncovers a part of the picture by itself?
+    pub fn opens_map(&self, id: &str) -> bool {
+        self.get(id).is_some_and(|m| m.category == "map_fragment")
+            && (self.pieces.iter()).any(|p| p.needs.iter().any(|need| need == id))
     }
 
     pub fn origins(&self) -> &Origins {
@@ -476,6 +507,17 @@ impl MarkerSet {
         self.arena_signs(i).map_or(i, |group| group[0])
     }
 
+    /// All markers with the same found flag.
+    pub(crate) fn spots(&self, i: usize) -> &[usize] {
+        let flag = self.markers[i].flag;
+        flag.map_or(&[], |flag| &self.by_flag[&flag])
+    }
+
+    /// The character who has the find at this spot, if it has other spots too.
+    pub fn carrier(&self, i: usize) -> Option<usize> {
+        self.carriers.get(&i).copied()
+    }
+
     /// All places of a find, including one helper's signs at one boss.
     pub fn group<'a>(&'a self, id: &'a str) -> Vec<&'a str> {
         if let Some(group) = self.position(id).and_then(|i| self.sign_places(i)) {
@@ -513,6 +555,7 @@ pub(crate) fn test_marker(id: &str, name_ru: &str, name_en: &str, flag: Option<u
         picture: None,
         look: None,
         place: None,
+        fog: vec![],
     }
 }
 

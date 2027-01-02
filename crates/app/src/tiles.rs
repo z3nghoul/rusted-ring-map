@@ -3,7 +3,7 @@
 use std::{
     collections::{HashMap, HashSet},
     io::ErrorKind,
-    path::Path,
+    path::PathBuf,
     sync::Arc,
 };
 
@@ -11,10 +11,12 @@ use gpui_kit::RenderImage;
 use image::{Frame, ImageFormat, Rgba, RgbaImage};
 use tracker_core::{
     Layer, PICTURE_FILES,
+    fog::{Cells, EMPTY, SAME},
     map::{TILE_PX, TileId},
 };
 
-pub type TileKey = (Layer, TileId);
+/// Layer, its found pieces and the tile.
+pub type TileKey = (Layer, u32, TileId);
 
 /// Border around a tile image, in its pixels.
 pub const TILE_BORDER: u32 = 1;
@@ -50,10 +52,10 @@ impl TileCache {
     }
 
     /// The ready tile or, while it loads, the nearest coarser one.
-    pub fn best(&mut self, (layer, id): TileKey) -> Option<(TileId, Arc<RenderImage>)> {
+    pub fn best(&mut self, (layer, found, id): TileKey) -> Option<(TileId, Arc<RenderImage>)> {
         let mut next = Some(id);
         while let Some(id) = next {
-            if let Some(tile) = self.ready.get_mut(&(layer, id)) {
+            if let Some(tile) = self.ready.get_mut(&(layer, found, id)) {
                 tile.used = self.frame;
                 return Some((id, tile.image.clone()));
             }
@@ -109,26 +111,80 @@ impl TileCache {
     }
 }
 
+/// The prepared tiles and how each layer's picture is covered.
+pub struct TileFolder {
+    path: PathBuf,
+    cells: HashMap<Layer, Cells>,
+}
+
+impl TileFolder {
+    pub fn open(path: PathBuf) -> Self {
+        let cells = [Layer::Surface, Layer::Underground, Layer::Dlc].map(|layer| {
+            // Without the DLC its folder doesn't exist.
+            let cells = Cells::read(&path.join(layer.folder())).unwrap_or_default();
+            (layer, cells)
+        });
+        Self {
+            cells: cells.into(),
+            path,
+        }
+    }
+
+    fn picture(&self, layer: Layer, name: String) -> Option<RgbaImage> {
+        let path = self.path.join(layer.folder()).join(name);
+        match std::fs::read(&path) {
+            Ok(data) => image::load_from_memory_with_format(&data, ImageFormat::WebP)
+                .inspect_err(|e| eprintln!("{}: {e}", path.display()))
+                .ok()
+                .map(|image| image.into_rgba8()),
+            // Fully transparent underground tiles aren't written.
+            Err(e) if e.kind() == ErrorKind::NotFound => None,
+            Err(e) => {
+                eprintln!("{}: {e}", path.display());
+                None
+            }
+        }
+    }
+
+    /// The tile as the game shows it with only these pieces found.
+    fn tile(&self, (layer, found, id): TileKey) -> RgbaImage {
+        let TileId { level, x, y } = id;
+        let whole = self.picture(layer, format!("{level}/{x}_{y}.{PICTURE_FILES}"));
+        let patches = self.cells[&layer].patches(id, found);
+        if patches.is_empty() {
+            return whole.unwrap_or_else(|| RgbaImage::new(1, 1));
+        }
+        let mut tile = whole.unwrap_or_else(|| RgbaImage::new(TILE_PX, TILE_PX));
+        let Some(cover) = self.picture(layer, format!("{level}/{x}_{y}.fog.{PICTURE_FILES}"))
+        else {
+            return tile;
+        };
+        for patch in patches {
+            let [left, top] = patch.from;
+            if left + patch.side > cover.width() || top + patch.side > cover.height() {
+                continue;
+            }
+            for y in 0..patch.side {
+                for x in 0..patch.side {
+                    let pixel = match cover.get_pixel(left + x, top + y).0 {
+                        SAME => continue,
+                        EMPTY => [0; 4],
+                        pixel => pixel,
+                    };
+                    tile.put_pixel(patch.to[0] + x, patch.to[1] + y, pixel.into());
+                }
+            }
+        }
+        tile
+    }
+}
+
 /// A tile from the `tiles` folder, or a test one without it.
-pub fn load_tile(folder: Option<&Path>, key: TileKey) -> Arc<RenderImage> {
+pub fn load_tile(folder: Option<&TileFolder>, key: TileKey) -> Arc<RenderImage> {
     let Some(folder) = folder else {
         return render_test_tile(key);
     };
-    let (layer, TileId { level, x, y }) = key;
-    let layer = layer.folder();
-    let path = folder.join(format!("{layer}/{level}/{x}_{y}.{PICTURE_FILES}"));
-    let image = match std::fs::read(&path) {
-        Ok(data) => image::load_from_memory_with_format(&data, ImageFormat::WebP)
-            .inspect_err(|e| eprintln!("{}: {e}", path.display()))
-            .ok(),
-        // Fully transparent underground tiles aren't written.
-        Err(e) if e.kind() == ErrorKind::NotFound => None,
-        Err(e) => {
-            eprintln!("{}: {e}", path.display());
-            None
-        }
-    };
-    let mut image = image.map_or_else(|| RgbaImage::new(1, 1), |image| image.into_rgba8());
+    let mut image = folder.tile(key);
     // gpui expects BGRA order.
     for pixel in image.pixels_mut() {
         pixel.0.swap(0, 2);
@@ -149,7 +205,7 @@ fn with_border(image: &RgbaImage) -> Arc<RenderImage> {
 
 /// A neutral grid instead of the map: 1024-unit cells are the same at all levels, and a frame shows
 /// the tile edges. The underground is transparent except for the caves.
-fn render_test_tile((layer, id): TileKey) -> Arc<RenderImage> {
+fn render_test_tile((layer, _, id): TileKey) -> Arc<RenderImage> {
     let units_per_px = id.size() / f64::from(TILE_PX);
     let [left, top] = id.origin();
     let tint = match layer {
@@ -183,9 +239,10 @@ fn render_test_tile((layer, id): TileKey) -> Arc<RenderImage> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tracker_core::fog::ALL;
 
     fn id(level: u8, x: u32) -> TileKey {
-        (Layer::Surface, TileId { level, x, y: 0 })
+        (Layer::Surface, ALL, TileId { level, x, y: 0 })
     }
 
     fn cache(capacity: usize, ids: &[TileKey]) -> TileCache {
@@ -202,11 +259,11 @@ mod tests {
     #[test]
     fn coarser_tile_replaces_missing_one() {
         let mut cache = cache(9, &[id(0, 0), id(2, 1)]);
-        assert_eq!(cache.best(id(2, 1)).unwrap().0, id(2, 1).1);
-        assert_eq!(cache.best(id(3, 3)).unwrap().0, id(2, 1).1);
-        assert_eq!(cache.best(id(3, 7)).unwrap().0, id(0, 0).1);
+        assert_eq!(cache.best(id(2, 1)).unwrap().0, id(2, 1).2);
+        assert_eq!(cache.best(id(3, 3)).unwrap().0, id(2, 1).2);
+        assert_eq!(cache.best(id(3, 7)).unwrap().0, id(0, 0).2);
         assert!(
-            cache.best((Layer::Dlc, id(2, 1).1)).is_none(),
+            cache.best((Layer::Dlc, ALL, id(2, 1).2)).is_none(),
             "layers do not mix"
         );
         assert!(TileCache::new().best(id(3, 7)).is_none());
@@ -220,12 +277,45 @@ mod tests {
         red.save(dir.join("dlc/2/1_0.webp")).unwrap();
         std::fs::write(dir.join("dlc/2/2_0.webp"), "не картинка").unwrap();
         let load = |x| {
-            let key = (Layer::Dlc, id(2, x).1);
-            load_tile(Some(&dir), key).as_bytes(0).unwrap()[..4].to_vec()
+            let key = (Layer::Dlc, ALL, id(2, x).2);
+            load_tile(Some(&TileFolder::open(dir.clone())), key)
+                .as_bytes(0)
+                .unwrap()[..4]
+                .to_vec()
         };
         let pixels = [load(1), load(2), load(3)];
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(pixels, [vec![0, 10, 200, 255], vec![0; 4], vec![0; 4]]);
+    }
+
+    #[test]
+    fn covered_cells_are_drawn_over_the_whole_tile() {
+        let dir = std::env::temp_dir().join(format!("rrm-fog-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("surface/5")).unwrap();
+        let plain = |w, h, v| RgbaImage::from_pixel(w, h, Rgba([v, v, v, 255]));
+        plain(256, 256, 200)
+            .save(dir.join("surface/5/0_0.webp"))
+            .unwrap();
+        let mut cover = plain(256, 128, 20);
+        cover.put_pixel(1, 0, Rgba(SAME));
+        cover.put_pixel(2, 0, Rgba(EMPTY));
+        cover.save(dir.join("surface/5/0_0.fog.webp")).unwrap();
+        // The top right cell of four.
+        std::fs::write(
+            dir.join("surface/fog.json"),
+            r#"{"1_0": {"full": 1, "masks": [0]}}"#,
+        )
+        .unwrap();
+        let folder = TileFolder::open(dir.clone());
+        let tile = |found| folder.tile((Layer::Surface, found, id(5, 0).2));
+        let (covered, open) = (tile(2), tile(1));
+        std::fs::remove_dir_all(&dir).unwrap();
+        let shades = |tile: &RgbaImage| {
+            [(127, 0), (128, 0), (129, 0), (130, 0), (128, 128)].map(|(x, y)| tile[(x, y)][0])
+        };
+        assert_eq!(shades(&covered), [200, 20, 200, 0, 200]);
+        assert_eq!(covered[(130, 0)][3], 0, "a hole stays a hole");
+        assert_eq!(shades(&open), [200; 5]);
     }
 
     #[test]

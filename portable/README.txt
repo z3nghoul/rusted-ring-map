@@ -3,7 +3,7 @@ Rusted Ring Map
 
 An offline Elden Ring map that marks what you have already found.
 
-You need Windows 10 or 11, your own copy of Elden Ring on this PC and about 1 GB of free space.
+You need Windows 10 or 11, your own copy of Elden Ring on this PC and about 1.2 GB of free space.
 
 How to start
 ------------
@@ -13,9 +13,10 @@ Run rusted-ring-map.exe. The first time it looks for the game through Steam. If 
 choose eldenring.exe yourself. It is usually in steamapps\common\ELDEN RING\Game.
 If the game is not on this PC, press "Import a map" and choose a ready map archive (.zip).
 Otherwise the program prepares the map from the game files. This usually takes under a minute and about
-350 MB. If you close the window too early, it starts over next time.
+575 MB. If you close the window too early, it starts over next time.
 
-The map can look empty at first, because regions you have not visited are hidden as spoilers.
+The map is dark at first: as in the game, land stays covered until you pick up its map fragment,
+and regions you have not visited are hidden as spoilers.
 The bar at the top lets you link a character from your save, and what you have found is then marked by
 itself. Or show everything without a save.
 

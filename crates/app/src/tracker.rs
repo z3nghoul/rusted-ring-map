@@ -1,7 +1,7 @@
 //! App state without the interface: profile, marks, filters, selection.
 
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     path::Path,
 };
 
@@ -301,6 +301,11 @@ impl Tracker {
         self.snapshot.visibility[i]
     }
 
+    /// Found pieces of the layer pictures.
+    pub fn pieces(&self) -> &HashMap<Layer, u32> {
+        &self.snapshot.pieces
+    }
+
     /// Grows back, so it can't be marked found.
     pub fn is_renewable(&self, i: usize) -> bool {
         self.marker(i).renewable()
@@ -383,6 +388,7 @@ impl Tracker {
             let marker = self.marker(i);
             marker.layer == layer
                 && self.visibility(i) != Visibility::Hidden
+                && !self.snapshot.covered[i]
                 && !self.secondary_sign(i)
                 && !self.is_gone(i)
                 && (!self.is_away(i) || self.step_markers.contains(&i))
@@ -808,6 +814,7 @@ impl Tracker {
             picture: None,
             look: None,
             place: None,
+            fog: vec![],
         };
         self.attempt(|t| {
             let id = t.store.save_custom_marker(t.profile.id, marker)?;

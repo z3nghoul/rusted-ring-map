@@ -4,8 +4,6 @@ use std::{path::PathBuf, process::Command};
 
 /// The answer: "on", "off", or nothing while it hasn't been asked.
 pub const SETTING: &str = "updates";
-/// The release the user has already waved away.
-pub const DISMISSED: &str = "update_dismissed";
 
 const RELEASES: &str = "https://github.com/z3nghoul/rusted-ring-map/releases";
 

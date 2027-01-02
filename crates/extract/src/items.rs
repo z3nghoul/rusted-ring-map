@@ -124,7 +124,7 @@ const OWN_KINDS: [(u32, &str, &str); 5] = [
 /// next to it: (helper, boss). Needle Knight Leda.
 const BOSS_HELPERS: [(u32, u32); 1] = [(20010725, 20010850)];
 /// How to get something when the game files don't show it: (flag, hint). Checked in game.
-const HINTS: [(u32, &str, &str); 2] = [
+const HINTS: [(u32, &str, &str); 3] = [
     (
         400191,
         "Появляется, когда Родерика уйдёт из лачуги",
@@ -134,6 +134,11 @@ const HINTS: [(u32, &str, &str); 2] = [
         400220,
         "Падает с Кеннета Хейта после его смерти",
         "Dropped by Kenneth Haight when he dies",
+    ),
+    (
+        12057010,
+        "Семечек два, но игра считает их за одно: возьми одно, перезагрузи область, и второе пропадёт. Забери оба за один заход",
+        "There are two, but the game counts them as one: take one, reload the area, and the other is gone. Take both in one go",
     ),
 ];
 

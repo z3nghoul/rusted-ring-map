@@ -1,8 +1,7 @@
 //! The map: tiles, markers, mouse.
 
 use std::{
-    collections::{HashSet, VecDeque},
-    path::Path,
+    collections::{HashMap, HashSet, VecDeque},
     rc::Rc,
     sync::Arc,
     time::{Duration, Instant},
@@ -12,6 +11,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use tracker_core::{
     Layer, Viewpoint, Visibility,
+    fog::ALL,
     map::{Camera, TILE_PX, TileId, drawn_area},
 };
 
@@ -19,7 +19,7 @@ use crate::{
     bench::Bench,
     i18n::t,
     icons::Icons,
-    tiles::{TILE_BORDER, TileCache, load_tile},
+    tiles::{TILE_BORDER, TileCache, TileFolder, load_tile},
     tracker::{Slide, Tracker},
     ui::{GAP, float, seg, seg_button},
 };
@@ -157,7 +157,9 @@ pub struct MapView {
     origin: Point<Pixels>,
     tiles: TileCache,
     /// Tile folder; without one a test grid is drawn.
-    tile_folder: Option<Arc<Path>>,
+    tile_folder: Option<Arc<TileFolder>>,
+    /// Found pieces of the layer pictures; the rest is covered.
+    pieces: HashMap<Layer, u32>,
     scene: Scene,
     motion: Motion,
     bodies: Bodies,
@@ -195,7 +197,7 @@ impl MapView {
     pub fn new(
         tracker: Entity<Tracker>,
         icons: Rc<Icons>,
-        tile_folder: Option<Arc<Path>>,
+        tile_folder: Option<Arc<TileFolder>>,
         bench: bool,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -211,6 +213,7 @@ impl MapView {
             origin: Point::default(),
             tiles: TileCache::new(),
             tile_folder,
+            pieces: HashMap::new(),
             scene: Scene::empty(),
             motion: Motion::default(),
             bodies: Bodies::default(),
@@ -245,6 +248,7 @@ impl MapView {
 
         if self.revision != tracker.revision {
             self.revision = tracker.revision;
+            self.pieces = tracker.pieces().clone();
             let mut scene = Scene::new(tracker, &self.icons);
             if !scene.keep_fans(&self.scene) {
                 self.fans_task = None;
@@ -727,7 +731,10 @@ impl MapView {
         let rest = layers
             .iter()
             .flat_map(|&layer| visible.iter().map(move |&id| (layer, id)));
-        for key in self.tiles.start_loading(roots.chain(rest)) {
+        let keys = roots.chain(rest);
+        let keys = keys.map(|(layer, id)| (layer, self.found_pieces(layer), id));
+        let keys: Vec<_> = keys.collect();
+        for key in self.tiles.start_loading(keys) {
             let folder = self.tile_folder.clone();
             cx.spawn(async move |this, cx| {
                 let image = cx
@@ -742,6 +749,10 @@ impl MapView {
             })
             .detach();
         }
+    }
+
+    fn found_pieces(&self, layer: Layer) -> u32 {
+        self.pieces.get(&layer).copied().unwrap_or(ALL)
     }
 
     /// Draws a layer's tiles, clipped to the drawn part of the map.
@@ -759,12 +770,13 @@ impl MapView {
             max.map(|v| snap(v, f32::floor)),
         );
         let level = self.camera.tile_level(f64::from(scale));
+        let found = self.found_pieces(layer);
         window.with_content_mask(Some(ContentMask { bounds }), |window| {
             if layer == Layer::Underground {
                 window.paint_quad(fill(window.content_mask().bounds, black().opacity(0.72)));
             }
             for id in self.camera.visible_tiles(level) {
-                if let Some((source, image)) = self.tiles.best((layer, id)) {
+                if let Some((source, image)) = self.tiles.best((layer, found, id)) {
                     let whole = self.tile_bounds(source, scale);
                     let border = whole.size.width * (TILE_BORDER as f32 / TILE_PX as f32);
                     let whole = whole.dilate(border);

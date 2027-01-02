@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use tracker_core::{
     Layer, Marker, MarkerData, Names,
-    world::{Conversions, MapId},
+    world::{Conversions, HUB, MapId},
 };
 
 use crate::{
@@ -47,7 +47,10 @@ pub fn extract(game: &Game) -> Result<Graces> {
     let table = |name: &str| formats::rows(formats::find(&params, &format!("\\{name}.param"))?);
     let places = Texts::load(game, "item", "PlaceName")?;
     let menu = Texts::load(game, "menu", "GR_MenuText")?;
-    let conversions = conversions(&table("WorldMapLegacyConvParam")?)?;
+    let conversions = conversions(
+        &table("WorldMapLegacyConvParam")?,
+        &table("WorldMapPointParam")?,
+    )?;
 
     let mut regions = BTreeMap::new();
     for (id, row) in table("BonfireWarpSubCategoryParam")? {
@@ -129,6 +132,7 @@ fn marker(
         picture: None,
         look: None,
         place: None,
+        fog: vec![],
     })
 }
 
@@ -138,12 +142,23 @@ pub(crate) fn position(row: Bytes, at: usize) -> Result<(MapId, [f64; 3])> {
     Ok((MapId(row.array(at)?), pos))
 }
 
-pub(crate) fn conversions(rows: &[(u32, Bytes)]) -> Result<Conversions> {
+/// `WorldMapPointParam` row of Roundtable Hold: where the game draws it.
+const HUB_POINT: u32 = 111000;
+
+pub(crate) fn conversions(rows: &[(u32, Bytes)], points: &[(u32, Bytes)]) -> Result<Conversions> {
     let mut conversions = Conversions::default();
     for (_, row) in rows {
         // Rows without the anchor point flag lead to places that aren't on the map.
         if row.u8(0x24)? & 1 == 1 {
             conversions.add(position(*row, 4)?, position(*row, 0x14)?);
+        }
+    }
+    if let Some((_, point)) = points.iter().find(|(id, _)| *id == HUB_POINT) {
+        for (_, row) in rows {
+            let (map, inside) = position(*row, 4)?;
+            if map == HUB {
+                conversions.move_hub(inside, position(*point, 0x20)?);
+            }
         }
     }
     Ok(conversions)

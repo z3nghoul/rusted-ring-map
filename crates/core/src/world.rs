@@ -17,6 +17,11 @@ const UNDERGROUND_AREA: u8 = 12;
 const MAP_LEFT: f64 = 7042.0;
 const MAP_TOP: f64 = 16511.0;
 
+/// Roundtable Hold lies in no part of the world: the game draws it over the clouds.
+pub const HUB: MapId = MapId([11, 10, 0]);
+/// It's a few rooms, so at true scale its people and goods would lie in one heap.
+pub const HUB_SCALE: f64 = 6.0;
+
 /// Game map `mAA_BB_CC`: area and two parts of the number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct MapId(pub [u8; 3]);
@@ -50,9 +55,18 @@ impl Origins {
             }
             _ => *self.0.get(&map.to_string())?,
         };
-        let pos = [start[0] + pos[0], start[1] + pos[1], start[2] - pos[2]];
-        Some((layer, pos))
+        Some((layer, from_origin(map, start, pos)))
     }
+}
+
+/// A point of a map whose origin is at `start` on the picture.
+fn from_origin(map: MapId, start: [f64; 3], pos: [f64; 3]) -> [f64; 3] {
+    let scale = if map == HUB { HUB_SCALE } else { 1.0 };
+    [
+        start[0] + pos[0] * scale,
+        start[1] + pos[1],
+        start[2] - pos[2] * scale,
+    ]
 }
 
 /// The map layer a point lies on.
@@ -68,6 +82,8 @@ pub fn layer(map: MapId, dlc: bool) -> Layer {
 #[derive(Default)]
 pub struct Conversions {
     links: HashMap<MapId, Vec<(MapId, [f64; 3])>>,
+    /// Where the origin of Roundtable Hold is on the picture.
+    hub: Option<[f64; 3]>,
 }
 
 impl Conversions {
@@ -94,8 +110,23 @@ impl Conversions {
         self.links.entry(to.0).or_default().push((from.0, back));
     }
 
+    /// Puts Roundtable Hold where the game draws it: its point `inside` is at `to` in the world.
+    pub fn move_hub(&mut self, inside: [f64; 3], to: (MapId, [f64; 3])) {
+        let Some(at) = self.place(to.0, to.1) else {
+            return;
+        };
+        let back = from_origin(HUB, [0.0; 3], inside);
+        self.hub = Some([0, 1, 2].map(|i| at.pos[i] - back[i]));
+    }
+
     /// Spot on the picture; `None` if the map isn't linked to anything.
     pub fn place(&self, map: MapId, pos: [f64; 3]) -> Option<MapPlace> {
+        if let Some(start) = self.hub.filter(|_| map == HUB) {
+            return Some(MapPlace {
+                dlc: false,
+                pos: from_origin(map, start, pos),
+            });
+        }
         // Breadth-first: a short chain is more accurate, and visited maps stop it going in circles.
         let mut queue = VecDeque::from([(map, pos)]);
         let mut seen = HashSet::from([map]);
@@ -160,6 +191,25 @@ mod tests {
             assert_eq!(origins.place(id, pos), Some((layer, place.pos)));
         }
         assert_eq!(origins.place(map(18, 0, 0), pos), None);
+    }
+
+    #[test]
+    fn hub_is_moved_and_spread_out() {
+        let mut table = Conversions::default();
+        table.add((HUB, [-300.0, -20.0, -290.0]), (map(60, 40, 35), ZERO));
+        table.move_hub(
+            [-300.0, -20.0, -290.0],
+            (map(60, 35, 32), [10.0, 66.0, 20.0]),
+        );
+        let center = table.place(map(60, 35, 32), [10.0, 66.0, 20.0]).unwrap();
+        assert_eq!(table.place(HUB, [-300.0, -20.0, -290.0]), Some(center));
+        // Ten steps east and five north of the table.
+        let person = table.place(HUB, [-290.0, -19.0, -285.0]).unwrap().pos;
+        let [x, y, z] = center.pos;
+        assert_eq!(person, [x + 60.0, y + 1.0, z - 30.0]);
+        // A position from a save lands on the same spot.
+        let saved = table.origins().place(HUB, [-290.0, -19.0, -285.0]);
+        assert_eq!(saved, Some((Layer::Surface, person)));
     }
 
     #[test]

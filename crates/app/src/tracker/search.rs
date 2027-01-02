@@ -47,12 +47,15 @@ impl Tracker {
             };
             (rank, self.is_renewable(i))
         });
-        // Among identical names, found ones go lower.
+        // Among identical names, found ones go lower, and so do spots a character has left.
         let mut first: BTreeMap<&Names, usize> = BTreeMap::new();
         for (n, &i) in hits.iter().enumerate() {
             first.entry(&self.marker(i).name).or_insert(n);
         }
-        hits.sort_by_key(|&i| (first[&self.marker(i).name], self.status(i).found()));
+        hits.sort_by_key(|&i| {
+            let name = first[&self.marker(i).name];
+            (name, self.status(i).found(), self.is_away(i))
+        });
         // A find with several possible places takes one row.
         let mut repeated = BTreeSet::new();
         hits.retain(|&i| {

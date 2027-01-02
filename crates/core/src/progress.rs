@@ -2,7 +2,9 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use crate::{Bought, CUSTOM_CATEGORY, Layer, Marker, MarkerSet, Marks, State, Status, ViewState};
+use crate::{
+    Bought, CUSTOM_CATEGORY, Layer, Marker, MarkerSet, Marks, State, Status, ViewState, fog,
+};
 
 /// Items where the shop entry and the map find are one and the same thing, so counted once.
 const UNIQUE_ITEMS: [&str; 17] = [
@@ -84,6 +86,10 @@ pub struct Snapshot {
     /// Limited goods: category, shop layer, name and whether it's bought.
     goods: Vec<(u32, String, Layer, String, bool)>,
     pub regions: Vec<Region>,
+    /// Found pieces of each layer's picture. Everything with spoilers on.
+    pub pieces: HashMap<Layer, u32>,
+    /// The marker is on covered ground: it isn't drawn, even if found.
+    pub covered: Vec<bool>,
 }
 
 impl Snapshot {
@@ -107,6 +113,28 @@ impl Snapshot {
         let is_open =
             |region: &str| found_regions.contains(region) || view.opened_regions.contains(region);
 
+        // A region opened by hand opens its fragments too, or there would be nothing to see in it.
+        let fragment = |id: &str| {
+            markers.position(id).is_some_and(|i| {
+                let region = markers.all()[i].region.as_ref();
+                status[i].found() || region.is_some_and(|r| view.opened_regions.contains(r))
+            })
+        };
+        let pieces: HashMap<Layer, u32> = [Layer::Surface, Layer::Underground, Layer::Dlc]
+            .into_iter()
+            .map(|layer| match view.show_spoilers {
+                true => (layer, fog::ALL),
+                false => (layer, fog::found(markers.pieces(), layer, fragment)),
+            })
+            .collect();
+        let covered: Vec<bool> = all()
+            .map(|m| {
+                let by_hand = view.revealed.contains(&m.id)
+                    || (m.region.as_ref()).is_some_and(|r| view.opened_regions.contains(r));
+                !by_hand && fog::covers(&m.fog, pieces[&m.layer])
+            })
+            .collect();
+
         let mut visibility: Vec<_> = all()
             .enumerate()
             .map(|(i, marker)| {
@@ -123,7 +151,9 @@ impl Snapshot {
                     return Visibility::Full;
                 }
                 let closed = marker.region.as_deref().is_some_and(|r| !is_open(r));
-                if closed {
+                // As in the game: covered ground shows where its fragment is, and nothing else.
+                let fragment = markers.opens_map(&marker.id);
+                if covered[i] || closed && !fragment {
                     Visibility::Hidden
                 } else if marker.renewable() || marker.place.is_some() {
                     // It can't be found, so nothing would reveal it later.
@@ -191,7 +221,7 @@ impl Snapshot {
             .filter(|(_, here)| **here)
             .filter_map(|(m, _)| Some(m.place.as_ref()?.person.as_str()))
             .collect();
-        let away = all()
+        let mut away: Vec<bool> = all()
             .zip(&present)
             .map(|(m, &here)| {
                 let person = m.place.as_ref().map(|p| p.person.as_str());
@@ -202,6 +232,25 @@ impl Snapshot {
                 !here && !grave
             })
             .collect();
+        // What a character carries moves with them. Where a dead one fell isn't known.
+        let left = |i: usize| {
+            let carrier = markers.carrier(i).filter(|&who| away[who]);
+            let place = carrier.and_then(|who| markers.all()[who].place.as_ref());
+            place.is_some_and(|p| {
+                let person = markers.character(&p.person);
+                person.and_then(|c| c.state(marks)) != Some(State::Dead)
+            })
+        };
+        let moved: Vec<usize> = (0..markers.all().len())
+            .filter(|&i| left(i))
+            .filter(|&i| {
+                let mut spots = markers.spots(i).iter();
+                spots.any(|&other| !left(other))
+            })
+            .collect();
+        for i in moved {
+            away[i] = true;
+        }
 
         let (mut goods, mut lost_goods) = (vec![], HashSet::new());
         for person in markers.characters() {
@@ -233,6 +282,8 @@ impl Snapshot {
             lost_goods,
             goods,
             regions,
+            pieces,
+            covered,
         }
     }
 
@@ -470,6 +521,75 @@ mod tests {
         assert!(snapshot.layer_known(Layer::Underground, &view));
     }
 
+    /// West and east have a fragment each; the strait between them needs both.
+    #[test]
+    fn covered_ground_shows_only_its_fragment() {
+        use Visibility::*;
+        let marker = |id: &str, category: &str, region: &str, flag, fog: &[u32]| Marker {
+            category: category.into(),
+            region: Some(region.into()),
+            fog: fog.to_vec(),
+            ..test_marker(id, "", "", flag)
+        };
+        let piece = |bit, needs: &[&str]| fog::Piece {
+            layer: Layer::Surface,
+            bit,
+            needs: needs.iter().map(|s| (*s).into()).collect(),
+        };
+        let set = MarkerSet::from_data(crate::MarkerData {
+            markers: vec![
+                marker("west map", "map_fragment", "west", Some(1), &[]),
+                marker("east map", "map_fragment", "east", Some(2), &[]),
+                marker("west grace", "site_of_grace", "west", Some(3), &[0b001]),
+                marker("west boss", "boss", "west", Some(4), &[0b001]),
+                marker("ship", "boss", "west", Some(5), &[0b100]),
+                marker("east boss", "boss", "east", Some(6), &[0b010, 0b100]),
+            ],
+            pieces: vec![
+                piece(0, &["west map"]),
+                piece(1, &["east map"]),
+                piece(2, &["west map", "east map"]),
+            ],
+            ..Default::default()
+        })
+        .unwrap();
+        let see = |found: &[u32], view: &ViewState| {
+            let marks = Marks {
+                save_flags: found.iter().map(|f| (*f, true)).collect(),
+                ..Default::default()
+            };
+            let snapshot = Snapshot::new(&set, &[], &marks, view);
+            let pieces = snapshot.pieces[&Layer::Surface];
+            (snapshot.visibility, snapshot.covered, pieces)
+        };
+        let mut view = ViewState::default();
+        let (visibility, _, pieces) = see(&[], &view);
+        assert_eq!(pieces, 0);
+        assert_eq!(visibility, [Masked, Masked, Hidden, Hidden, Hidden, Hidden]);
+
+        // Been there without the fragment: the region is open, but the ground isn't.
+        let (visibility, covered, _) = see(&[3], &view);
+        assert_eq!(visibility, [Masked, Masked, Full, Hidden, Hidden, Hidden]);
+        assert!(covered[2], "a found one counts but isn't drawn");
+
+        let (visibility, covered, pieces) = see(&[1, 3], &view);
+        assert_eq!(pieces, 0b001);
+        assert_eq!(visibility, [Full, Masked, Full, Masked, Hidden, Hidden]);
+        assert!(!covered[2]);
+
+        let (visibility, _, pieces) = see(&[1, 2], &view);
+        assert_eq!(pieces, 0b111);
+        assert_eq!(visibility, [Full, Full, Masked, Masked, Masked, Masked]);
+
+        view.opened_regions.insert("east".into());
+        let (visibility, covered, pieces) = see(&[], &view);
+        assert_eq!((visibility[5], covered[5], pieces), (Masked, false, 0b010));
+        view.show_spoilers = true;
+        let (visibility, covered, pieces) = see(&[], &view);
+        assert_eq!((visibility, pieces), (vec![Full; 6], fog::ALL));
+        assert!(!covered.contains(&true));
+    }
+
     #[test]
     fn totals_skip_closed_regions_and_count_a_flag_once() {
         let (set, own, mut marks, mut view) = setup();
@@ -674,6 +794,32 @@ mod people_tests {
         let mut marks = Marks::default();
         marks.save_flags.insert(8, true);
         assert_eq!(see(&marks), [false, true, false, false]);
+    }
+
+    #[test]
+    fn a_find_follows_the_character_who_has_it() {
+        let npc = |spot: &str, hidden| Marker {
+            place: Some(crate::Place {
+                person: "pa".into(),
+                hidden: vec![vec![vec![crate::Cond::flag(8, hidden)]]],
+            }),
+            ..test_marker(&format!("npc:{spot}"), "", "", None)
+        };
+        let seed = |spot: &str| test_marker(&format!("lot:7:{spot}"), "", "", Some(70));
+        let mut data = data();
+        // They leave "a" for "b" with flag 8.
+        data.markers = vec![npc("a", true), npc("b", false), seed("a"), seed("b")];
+        let set = MarkerSet::from_data(data).unwrap();
+        let see = |flags: &[(u32, bool)]| {
+            let mut marks = Marks::default();
+            marks.save_flags.extend(flags.iter().copied());
+            let away = Snapshot::new(&set, &[], &marks, &ViewState::default()).away;
+            [away[2], away[3]]
+        };
+        assert_eq!(see(&[]), [false, false], "the save says nothing");
+        assert_eq!(see(&[(8, false)]), [false, true]);
+        assert_eq!(see(&[(8, true)]), [true, false]);
+        assert_eq!(see(&[(8, true), (3, true)]), [false, false], "dead");
     }
 
     #[test]

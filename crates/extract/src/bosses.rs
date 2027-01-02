@@ -275,7 +275,7 @@ pub fn extract(game: &Game, grace_markers: &[Marker]) -> Result<Bosses> {
     let place_names = Texts::load(game, "item", "PlaceName")?;
     let npc_names = Texts::load(game, "item", "NpcName")?;
     let links = table("WorldMapLegacyConvParam")?;
-    let conversions = graces::conversions(&links)?;
+    let conversions = graces::conversions(&links, &table("WorldMapPointParam")?)?;
     // Separate arena -> the map you enter it from.
     let mut hosts: BTreeMap<MapId, MapId> = BTreeMap::new();
     for (_, row) in &links {
@@ -655,6 +655,7 @@ pub fn marker(
         picture: None,
         look: None,
         place: None,
+        fog: vec![],
     }
 }
 

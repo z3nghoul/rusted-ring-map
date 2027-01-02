@@ -81,12 +81,12 @@ pub fn extract_all(game: &Game, out: &Path, step: &(dyn Fn(Step) + Sync)) -> Res
     files::create_folder(out)?;
     step(Step::Markers);
     let mut extracted = markers(game)?;
-    let json = write_names(out, &mut extracted.data)?;
     // The app rejects a set with a duplicate id or a zero flag: better to find out here.
     MarkerSet::from_data(extracted.data.clone()).map_err(|e| format!("{e:?}"))?;
-    files::write(&out.join("markers.json"), json)?;
     flags::run(game, out)?;
-    tiles::extract(game, out, step)?;
+    tiles::extract(game, out, &mut extracted.data, step)?;
+    let json = write_names(out, &mut extracted.data)?;
+    files::write(&out.join("markers.json"), json)?;
     step(Step::Icons);
     extracted.no_picture = icons::extract(game, out, &extracted.data)?;
     save_manifest(game, out)?;
